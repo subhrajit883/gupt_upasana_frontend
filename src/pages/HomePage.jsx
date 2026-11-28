@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
-import { ChevronLeft, ChevronRight, Locate, Mail, Phone, Calendar, Clock, Sparkles, Building2, User } from "lucide-react";
+import { ChevronLeft, ChevronRight, Locate, Mail, Phone, Calendar, Clock, Sparkles, Building2, User, MapPin, ArrowRight } from "lucide-react";
 
 // ── Import local assets ───────────────────────────────────────────────────────
 import carousel1 from "../assets/carousel/gupt1.jpg";
@@ -12,11 +12,30 @@ import imgBhairav from "../assets/mahadev bhairav.jpeg";
 import imgBaglamukhi from "../assets/maa baglamukhi.jpeg";
 import templeImg from "../assets/templephoto.jpeg";
 
+// ── Sponsor logos ─────────────────────────────────────────────────────────────
+import sponsorAmbrosia from "../assets/sponsors/Ambrosia.png";
+import sponsorBalaram from "../assets/sponsors/Balaram Mullick & Radharaman Mullick.png";
+import sponsorJharna from "../assets/sponsors/Jharna Ghee.png";
+import sponsorMinu from "../assets/sponsors/Minu Sarees Salwar Suits.png";
+import sponsorShreeHari from "../assets/sponsors/Shree Hari.png";
+
+const sponsors = [
+    { name: "Ambrosia", logo: sponsorAmbrosia },
+    { name: "Balaram Mullick & Radharaman Mullick", logo: sponsorBalaram },
+    { name: "Jharna Ghee", logo: sponsorJharna },
+    { name: "Minu Sarees & Salwar Suits", logo: sponsorMinu },
+    { name: "Shree Hari", logo: sponsorShreeHari },
+];
+// Duplicate the list so the CSS marquee loops seamlessly
+const sponsorTrack = [...sponsors];
+
 const carouselImages = [
     { src: carousel1, alt: "Gupt Upasana Temple Darshan 1" },
     { src: carousel2, alt: "Gupt Upasana Temple Darshan 2" },
     { src: carousel3, alt: "Gupt Upasana Temple Darshan 3" },
 ];
+
+
 // ── Featured Pujas data ───────────────────────────────────────────────────────
 const featuredPujas = [
     {
@@ -42,15 +61,15 @@ const featuredPujas = [
     },
 ];
 
-// ── Why Gupt Upasana ──────────────────────────────────────────────────────────
+
 const reasons = [
-    // { icon: "📿", text: "Ancient Tantric Wisdom" },
+
     { icon: "🌿", text: "Spiritual Remedies for Life's Challenges" },
     { icon: "🔱", text: "Powerful Pujas & Sadhna" },
     { icon: "🧘", text: "Guidance from Experienced Sadhaks" },
 ];
 
-// ── Decorative section heading ────────────────────────────────────────────────
+
 const SectionHeading = ({ children }) => (
     <div className="text-center mb-12">
         <div className="flex items-center justify-center gap-4 mb-3">
@@ -68,7 +87,6 @@ const SectionHeading = ({ children }) => (
 const HomePage = () => {
     const [currentSlide, setCurrentSlide] = useState(0);
 
-    // Infinite auto-scroll for carousel
     useEffect(() => {
         const timer = setInterval(() => {
             setCurrentSlide((prev) => (prev + 1) % carouselImages.length);
@@ -85,7 +103,7 @@ const HomePage = () => {
     };
 
     return (
-        <div className="bg-[#efe6d2]">
+        <div className="bg-[#efe6d2] pb-10">
 
             {/* hero section */}
             <section className="relative min-h-[85vh] sm:min-h-[90vh] flex items-center justify-center overflow-hidden bg-[#0f0500]">
@@ -114,9 +132,9 @@ const HomePage = () => {
 
                 {/* Subtle Om Watermark */}
                 <div className="absolute inset-0 flex items-center justify-center opacity-5 select-none pointer-events-none">
-                    <span className="text-[24rem] font-bold text-[#e7c652]">
+                    {/* <span className="text-[24rem] font-bold text-[#e7c652]">
                         ॐ
-                    </span>
+                    </span> */}
                 </div>
 
                 {/* Foreground Content */}
@@ -268,12 +286,107 @@ const HomePage = () => {
                 </div>
             </section>
 
+            {/* ── Our Sacred Sponsors ───────────────────────────────────── */}
+            <section className="relative overflow-hidden bg-linear-to-br from-[#160305] via-[#4a0a0d] to-[#1c0406] py-10 ">
+
+<style>{`
+    @keyframes sacred-marquee {
+        from {
+            transform: translateX(0);
+        }
+        to {
+            transform: translateX(-50%);
+        }
+    }
+
+    .sacred-sponsor-track {
+        display: flex;
+        width: max-content;
+        flex-wrap: nowrap;
+        // animation: sacred-marquee 25s linear infinite;
+        will-change: transform;
+    }
+
+    .sacred-sponsor-track:hover {
+        animation-play-state: paused;
+    }
+`}</style>
+                {/* Golden Ambient Lighting */}
+                <div className="absolute -top-32 left-1/4 w-96 h-96 bg-[#e7c66b]/10 rounded-full blur-[100px] pointer-events-none" />
+                <div className="absolute -bottom-32 right-1/4 w-96 h-96 bg-[#e7c66b]/10 rounded-full blur-[100px] pointer-events-none" />
+
+                <div className="relative z-10 w-full mx-auto">
+
+                    {/* Section Heading */}
+                    <div className="text-center mb-3">
+
+                        <h2 className="text-3xl sm:text-4xl md:text-5xl font-black font-serif text-[#f7e8bd]">
+                            Our Sponsors
+                        </h2>
+
+                    </div>
+
+                    {/* Sponsor Carousel */}
+                    <div className="relative max-w-7xl mx-auto">
+
+                        {/* Side Fades */}
+                        <div className="absolute left-0 top-0 bottom-0 z-20 w-12 sm:w-24 pointer-events-none" />
+
+                        <div className="absolute right-0 top-0 bottom-0 z-20 w-12 sm:w-24 pointer-events-none" />
+
+                        <div className="overflow-hidden py-5">
+
+                            <div className="sacred-sponsor-track gap-6">
+
+                                {sponsorTrack.map((s, i) => (
+                                    <div 
+                                        key={i}
+                                        className="group relative flex flex-col items-center justify-center shrink-0 w-[210px] sm:w-[230px] min-h-[190px] rounded-2xl border border-[#c49a45]/40 bg-gradient-to-br from-[#fffaf0] via-[#f7edda] to-[#ead9b7] px-6 py-6 shadow-[0_12px_35px_rgba(0,0,0,0.25)] transition-all duration-500 hover:-translate-y-2 hover:border-[#e7c66b]"
+                                    >
+
+                                        <div className="absolute top-2 left-2 w-5 h-5 border-t-2 border-l-2 border-[#c49a45]/50 rounded-tl-md" />
+
+                                        <div className="absolute top-2 right-2 w-5 h-5 border-t-2 border-r-2 border-[#c49a45]/50 rounded-tr-md" />
+
+                                        <div className="absolute bottom-2 left-2 w-5 h-5 border-b-2 border-l-2 border-[#c49a45]/50 rounded-bl-md" />
+
+                                        <div className="absolute bottom-2 right-2 w-5 h-5 border-b-2 border-r-2 border-[#c49a45]/50 rounded-br-md" />
+
+                                        {/* Sponsor Logo */}
+                                        <div className="relative flex items-center justify-center w-full h-24 mb-3">
+
+                                            <img
+                                                src={s.logo}
+                                                alt={s.name}
+                                                loading="lazy"
+                                                className="max-h-20 max-w-full object-contain transition-transform duration-500 group-hover:scale-110"
+                                            />
+
+                                        </div>
+
+
+                                        {/* Sponsor Name */}
+                                        <p className="text-center text-xs sm:text-sm font-bold text-[#4a0a0d] leading-snug">
+                                            {s.name}
+                                        </p>
+
+                                    </div>
+                                ))}
+
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </section>
+
+
             {/* donate section */}
             <section className="px-6 py-16 md:py-24 bg-[#f7f1e3]">
 
                 <div className="max-w-7xl mx-auto">
 
-                    <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#4a0a0d] via-[#650b10] to-[#8B0000] shadow-2xl">
+                    <div className="relative overflow-hidden rounded-3xl bg-linear-to-br from-[#4a0a0d] via-[#650b10] to-[#8B0000] shadow-2xl">
 
                         {/* Decorative Background */}
                         {/* <div className="absolute inset-0 opacity-[0.05] pointer-events-none flex items-center justify-center">
@@ -369,119 +482,6 @@ const HomePage = () => {
                     </p>
                 </div>
 
-                {/* <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-12">
-                
-                    <div className="bg-white rounded-3xl p-7 border border-[#8B0000]/10 shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col justify-between group hover:-translate-y-1">
-                        <div>
-                            <div className="w-14 h-14 rounded-2xl bg-[#8B0000]/8 text-[#8B0000] flex items-center justify-center text-2xl mb-5 group-hover:bg-[#8B0000] group-hover:text-[#FFD700] transition-colors">
-                                <User className="w-7 h-7" />
-                            </div>
-                            <h3 className="text-xl font-bold text-[#5a0000] mb-3">Individual & Family Darshan</h3>
-                            <p className="text-gray-600 text-sm leading-relaxed mb-4">
-                                Come with your family for holy darshan, archana, and prayers. Open to all devotees seeking peace of mind, family welfare, and health blessings.
-                            </p>
-                            <ul className="space-y-2 text-xs text-gray-500 mb-6">
-                                <li className="flex items-center gap-2">
-                                    <span className="text-[#8B0000]">✓</span> Daily Boro Maa Darshan
-                                </li>
-                                <li className="flex items-center gap-2">
-                                    <span className="text-[#8B0000]">✓</span> Flowers & Bhog Offerings
-                                </li>
-                                <li className="flex items-center gap-2">
-                                    <span className="text-[#8B0000]">✓</span> Pranaam & Holy Charanamrita
-                                </li>
-                            </ul>
-                        </div>
-                        <Link
-                            to="/book-visit"
-                            className="w-full text-center py-2.5 px-4 rounded-xl border border-[#8B0000]/20 text-[#8B0000] font-bold text-sm hover:bg-[#8B0000] hover:text-[#FFD700] transition"
-                        >
-                            Schedule Devotee Visit →
-                        </Link>
-                    </div>
-
-            
-                    <div className="bg-white rounded-3xl p-7 border-2 border-[#e7c652]/60 shadow-md hover:shadow-xl transition-all duration-300 flex flex-col justify-between group hover:-translate-y-1 relative overflow-hidden">
-                        <div className="absolute top-0 right-0 bg-gradient-to-l from-[#e7c652] to-[#f7e4a0] text-[#4a0a0d] text-[10px] font-black uppercase px-3 py-1 rounded-bl-xl tracking-wider">
-                            Popular for Companies
-                        </div>
-                        <div>
-                            <div className="w-14 h-14 rounded-2xl bg-[#e7c652]/20 text-[#8B0000] flex items-center justify-center text-2xl mb-5 group-hover:bg-[#8B0000] group-hover:text-[#FFD700] transition-colors">
-                                <Building2 className="w-7 h-7" />
-                            </div>
-                            <h3 className="text-xl font-bold text-[#5a0000] mb-3">Corporate & Organisation Seva</h3>
-                            <p className="text-gray-600 text-sm leading-relaxed mb-4">
-                                Specially structured for corporate directors, business leaders, and institutions wishing to seek prosperity and hurdle-free business ventures.
-                            </p>
-                            <ul className="space-y-2 text-xs text-gray-500 mb-6">
-                                <li className="flex items-center gap-2">
-                                    <span className="text-[#8B0000]">✓</span> Institution / Company Registration
-                                </li>
-                                <li className="flex items-center gap-2">
-                                    <span className="text-[#8B0000]">✓</span> Dedicated Contact Representative
-                                </li>
-                                <li className="flex items-center gap-2">
-                                    <span className="text-[#8B0000]">✓</span> Special Arrangement & Puja Timings
-                                </li>
-                            </ul>
-                        </div>
-                        <Link
-                            to="/book-visit"
-                            className="w-full text-center py-2.5 px-4 rounded-xl bg-gradient-to-r from-[#8B0000] to-[#5a0000] text-[#FFD700] font-bold text-sm hover:from-[#5a0000] hover:to-[#4a0a0d] shadow transition"
-                        >
-                            Book Corporate Visit →
-                        </Link>
-                    </div>
-
-     
-                    <div className="bg-white rounded-3xl p-7 border border-[#8B0000]/10 shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col justify-between group hover:-translate-y-1">
-                        <div>
-                            <div className="w-14 h-14 rounded-2xl bg-[#8B0000]/8 text-[#8B0000] flex items-center justify-center mb-5 group-hover:bg-[#8B0000] group-hover:text-[#FFD700] transition-colors">
-                                <svg
-                                    viewBox="0 0 100 100"
-                                    className="w-9 h-9"
-                                    fill="currentColor"
-                                    xmlns="http://www.w3.org/2000/svg"
-                                    aria-label="Hindu Om symbol"
-                                    role="img"
-                                >
-                                    <text
-                                        x="50"
-                                        y="76"
-                                        textAnchor="middle"
-                                        fontSize="78"
-                                        fontFamily="Noto Serif Devanagari, serif"
-                                        fontWeight="600"
-                                    >
-                                        ॐ
-                                    </text>
-                                </svg>
-                            </div>
-                            <h3 className="text-xl font-bold text-[#5a0000] mb-3">Sankalp & Special Pujas</h3>
-                            <p className="text-gray-600 text-sm leading-relaxed mb-4">
-                                Enquire about specialised tantric & vedic pujas, including Maa Baglamukhi, Maa Pratyangira, 11 Mukhi Hanuman, and Mahakal Bhairav rituals.
-                            </p>
-                            <ul className="space-y-2 text-xs text-gray-500 mb-6">
-                                <li className="flex items-center gap-2">
-                                    <span className="text-[#8B0000]">✓</span> Personalised Sacred Sankalpa
-                                </li>
-                                <li className="flex items-center gap-2">
-                                    <span className="text-[#8B0000]">✓</span> Special Havan & Tantra Rituals
-                                </li>
-                                <li className="flex items-center gap-2">
-                                    <span className="text-[#8B0000]">✓</span> Personal Guidance from Temple Sevaks
-                                </li>
-                            </ul>
-                        </div>
-                        <Link
-                            to="/book-visit"
-                            className="w-full text-center py-2.5 px-4 rounded-xl border border-[#8B0000]/20 text-[#8B0000] font-bold text-sm hover:bg-[#8B0000] hover:text-[#FFD700] transition"
-                        >
-                            Enquire for Special Puja →
-                        </Link>
-                    </div>
-                </div> */}
-
                 {/* Direct CTA Banner */}
                 <div className="rounded-3xl bg-gradient-to-r from-[#4a0a0d] via-[#650b10] to-[#4a0a0d] p-8 sm:p-10 border border-[#e7c652]/30 shadow-xl flex flex-col md:flex-row items-center justify-between gap-6">
                     <div className="text-center md:text-left">
@@ -570,12 +570,12 @@ const HomePage = () => {
                     {/* Address */}
                     <div className="bg-white border border-[#8B0000]/10 rounded-2xl p-7 shadow-sm hover:shadow-md transition-shadow">
                         <h3 className="font-bold text-[#8B0000] text-lg mb-4 flex items-center gap-2">
-                            <span className="w-8 h-8 p-2 rounded-full bg-[#8B0000]/10 flex items-center justify-center"><Phone /></span>
+                            {/* <span className="w-8 h-8 p-2 rounded-full bg-[#8B0000]/10 flex items-center justify-center"><Phone /></span> */}
                             Contact Us
                         </h3>
                         <div className="space-y-4 text-sm text-gray-600">
                             <div className="flex items-start gap-3">
-                                <span className="text-[#8B0000] text-base mt-0.5 flex-shrink-0"><Locate /></span>
+                                <span className="text-[#8B0000] text-base mt-0.5 flex-shrink-0"><MapPin /></span>
                                 <span className="leading-relaxed">
                                     BC 160, Sector 1, Salt Lake, Kolkata – 700064, West Bengal, India.<br />
 
@@ -609,7 +609,86 @@ const HomePage = () => {
                     </div>
                 </div>
             </section>
+            <section className="mb-8 mt-16  max-w-7xl mx-auto ">
 
+                    {/* Heading */}
+                    <div className="text-center mb-8">
+
+                        <h2 className="mt-2 text-2xl sm:text-3xl md:text-4xl font-serif font-black text-[#a0101b]">
+                            Find Us at Gupt Upasana Mandir
+                        </h2>
+
+                            <div className="mt-4 mb-4 w-20 h-[2px] mx-auto bg-[#a0101b] rounded-full" />
+
+                        <p className="text-sm sm:text-[15px] text-gray-600 max-w-2xl mx-auto leading-7">
+                            Visit Gupt Upasana Mandir and experience a sacred space
+                            of devotion, faith and divine blessings.
+                        </p>
+                    </div>
+
+                    {/* Map + Location Details */}
+                    <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 lg:gap-7">
+
+                        {/* Google Map */}
+                        <div className="lg:col-span-2 relative rounded-2xl overflow-hidden border border-[#a0101b]/20 shadow-lg h-[320px] sm:h-[400px] lg:h-[460px] bg-[#f5ede2]">
+
+                            <iframe
+                                title="Gupt Upasana Mandir Location"
+                                src="https://maps.google.com/maps?q=22.5918454,88.4040757&z=17&output=embed"
+                                width="100%"
+                                height="100%"
+                                style={{ border: 0 }}
+                                allowFullScreen
+                                loading="lazy"
+                                referrerPolicy="no-referrer-when-downgrade"
+                            />
+
+                        </div>
+
+                        {/* Location Information */}
+                        <div className="rounded-2xl bg-[#4a0a0d] text-white p-6 sm:p-8 flex flex-col justify-center shadow-lg relative overflow-hidden">
+
+                            <div className="relative z-10">
+
+                                         <h3 className="text-2xl sm:text-3xl font-serif leading-10 tracking-wider text-[#e7c66b] mt-3 mb-5">
+                                    Gupt Upasana
+                                    <br />
+                                    Mahakal-Mahakali Mandir
+                                </h3>
+
+                                <div className="h-px bg-[#e7c66b]/30 mb-5" />
+
+
+                                <div className="flex items-start gap-3 mb-6">
+                                    <MapPin size={19} className="text-[#e7c66b] shrink-0 mt-1" />
+
+                                    <p className="text-sm leading-7 text-white/85">
+                                        BC 160, Sector 1,
+                                        Salt Lake, Kolkata – 700064,
+                                        West Bengal, India.
+                                    </p>
+                                </div>
+
+                                <a
+                                    href="https://www.google.com/maps/place/Gupt+Upasana/@22.5918454,88.4040757,17z"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="inline-flex items-center justify-center gap-2 w-full px-5 py-3.5 rounded-full bg-[#e7c66b] text-[#4a0a0d] font-bold text-sm hover:bg-[#f5d98b] transition-all duration-300 shadow-md"
+                                >
+                                    {/* <MapPin size={17} /> */}
+                                    Get Directions
+                                    <ArrowRight size={17} />
+                                </a>
+
+                                <p className="text-[11px] text-white/50 text-center mt-5">
+                                    We look forward to welcoming you.
+                                </p>
+
+                            </div>
+                        </div>
+
+                    </div>
+                </section>
 
         </div>
     );

@@ -26,7 +26,9 @@ import AdminAllUsers from "../adminPages/AdminAllUsers";
 import AboutPage from "../pages/AboutPage";
 import BookVisitPage from "../pages/BookVisitPage";
 import ServiceBookingPage from "../pages/ServiceBookingPage";
-import AdminServicePage from "../adminPages/AdminServicePage";
+import AdminSerPackage from "../adminPages/AdminSerPackage.jsx.jsx";
+import AdminSubCategory from "../adminPages/AdminSubCategory";
+import AdminVisitReq from "../adminPages/AdminVisitReq.jsx";
 
 // Redirect admin based on token
 const AdminRedirect = () => {
@@ -37,10 +39,8 @@ const AdminRedirect = () => {
         : <Navigate to="/admin/login" replace />;
 };
 
-// Prevent logged-in admin from accessing login page
 const AdminLoginRedirect = () => {
     const adminToken = localStorage.getItem("admin_gupt");
-
     return adminToken
         ? <Navigate to="/admin/donations" replace />
         : <AdminLogin />;
@@ -105,9 +105,17 @@ const AppRoute = () => {
                         path="/admin/donation-packages"
                         element={<AdminDonPackage />}
                     />
+                      <Route
+                        path="/admin/visit-requests"
+                        element={<AdminVisitReq />}
+                    />
                     <Route
                         path="/admin/services"
-                        element={<AdminServicePage />}
+                        element={<AdminSerPackage />}
+                    />
+                    <Route
+                        path="/admin/service-sub-categories"
+                        element={<AdminSubCategory />}
                     />
                     <Route
                         path="/admin/puja-updates"

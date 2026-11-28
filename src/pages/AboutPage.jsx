@@ -23,6 +23,136 @@ const RedDivider = ({ className = "mt-2 mb-6" }) => (
     <div className={`w-full h-[1.5px] bg-[#a0101b] ${className}`} />
 );
 
+
+const galleryImages = Object.entries(
+    import.meta.glob("../assets/gallery/*.{png,jpg,jpeg,webp,avif}", {
+        eager: true,
+        query: "?url",
+        import: "default",
+    })
+)
+    .map(([path, src]) => ({
+        src,
+        name: path
+            .split("/")
+            .pop()
+            .replace(/\.[^/.]+$/, "")
+            .replace(/[-_]/g, " "),
+    }))
+    .sort((a, b) => a.name.localeCompare(b.name));
+
+const SacredGallery = () => {
+    const [selectedImage, setSelectedImage] = React.useState(null);
+
+    return (
+        <section className="mb-16">
+            {/* Section Heading */}
+            <div className="text-center mb-8">
+                <span className="text-[#a0101b] text-xs sm:text-sm font-bold uppercase tracking-[0.25em]">
+                    A Glimpse of Divinity
+                </span>
+
+                <h2 className="mt-2 text-2xl sm:text-3xl md:text-4xl font-serif font-black text-[#a0101b]">
+                    Sacred Moments at Gupt Upasana
+                </h2>
+
+                <RedDivider className="mt-4 mb-4 max-w-28 mx-auto" />
+            </div>
+
+            {/* Gallery Grid */}
+            {/* Gallery Grid */}
+            {galleryImages.length > 0 ? (
+                <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-5">
+                    {galleryImages.map((image, index) => (
+                        <button
+                            key={image.src}
+                            type="button"
+                            onClick={() => setSelectedImage(image)}
+                            className="
+                    group relative block w-full h-[280px]
+                    sm:h-[360px]
+                    md:h-[420px]
+                    lg:h-[460px]
+                    overflow-hidden rounded-xl sm:rounded-2xl
+                    bg-[#f5ede2]
+                    border border-[#a0101b]/15
+                    shadow-md text-left
+                "
+                        >
+                            <img
+                                src={image.src}
+                                alt={image.name || "Gupt Upasana Mandir"}
+                                loading="lazy"
+                                className="
+                        absolute inset-0
+                        w-full h-full
+                        object-cover object-center
+                        transition-transform duration-700
+                        group-hover:scale-110
+                    "
+                            />
+
+                            <div className="
+                    absolute inset-0
+                    bg-gradient-to-t
+                    from-black/50 via-transparent to-transparent
+                    opacity-60 group-hover:opacity-90
+                    transition-opacity duration-300
+                " />
+
+                            {/* View Icon */}
+                            {/* <div className="
+                    absolute top-3 right-3
+                    w-9 h-9 rounded-full
+                    bg-white/90 text-[#a0101b]
+                    flex items-center justify-center
+                    opacity-0 group-hover:opacity-100
+                    transition-opacity duration-300
+                ">
+                                <Sparkles size={16} />
+                            </div> */}
+                        </button>
+                    ))}
+                </div>
+            ) : (
+                <div className="py-16 text-center rounded-2xl border border-dashed border-[#a0101b]/30 bg-[#faf6ee]">
+                    {/* <Sparkles className="mx-auto text-[#a0101b] mb-3" size={30} /> */}
+                    <p className="font-serif font-bold text-[#a0101b]">
+                        Sacred moments coming soon
+                    </p>
+                    <p className="text-xs text-gray-500 mt-1">
+                        Gallery images will appear here.
+                    </p>
+                </div>
+            )}
+
+            {/* Image Lightbox */}
+            {selectedImage && (
+                <div
+                    className="fixed inset-0 z-[9999] bg-black/90 flex items-center justify-center p-4"
+                    onClick={() => setSelectedImage(null)}
+                >
+                    <button
+                        type="button"
+                        onClick={() => setSelectedImage(null)}
+                        className="absolute top-5 right-5 text-white text-3xl hover:text-[#FFD700]"
+                        aria-label="Close image"
+                    >
+                        &times;
+                    </button>
+
+                    <img
+                        src={selectedImage.src}
+                        alt={selectedImage.name}
+                        onClick={(e) => e.stopPropagation()}
+                        className="max-w-full max-h-[85vh] object-contain rounded-xl shadow-2xl"
+                    />
+                </div>
+            )}
+        </section>
+    );
+};
+
 // ── Image Frame with Red Pin Badge ────────────────────────────────────────────
 const DeityImageFrame = ({
     src,
@@ -70,9 +200,8 @@ const DeityImageFrame = ({
 const AboutPage = () => {
     return (
         <div
-            className="min-h-screen text-[#2b2b2b] selection:bg-[#a0101b]/20 selection:text-[#a0101b]"
+            className="min-h-screen bg-[#efe6d2] text-[#2b2b2b] selection:bg-[#a0101b]/20 selection:text-[#a0101b] pb-10"
             style={{
-                backgroundColor: "#fcf9f2",
                 backgroundImage: `
                     radial-gradient(circle at 10% 20%, rgba(160, 16, 27, 0.02) 0%, transparent 20%),
                     radial-gradient(circle at 90% 80%, rgba(212, 175, 55, 0.03) 0%, transparent 25%),
@@ -83,14 +212,13 @@ const AboutPage = () => {
             }}
         >
             {/* ── Reading Column Container (Centered paper width matching image) ──── */}
-            <main className=" px-6 max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 xl:px-14 py-8 sm:py-10 lg:py-14">
+            <main className=" px-6 max-w-7xl mx-auto sm:px-6 lg:px-10 xl:px-14 py-8 sm:py-10 lg:py-14">
 
-                {/* ── SECTION 1: TOP HERO / TITLE & INTRO ─────────────────────── */}
                 <section className="mb-14">
-                    <h1 className="text-2xl sm:text-3xl md:text-4xl font-serif font-black text-[#a0101b] leading-[1.25] tracking-tight">
+                    <h1 className="text-2xl sm:text-3xl md:text-4xl font-serif font-black text-[#a0101b] leading-[1.40] ">
                         A Rare Convergence of Divine Powers in One Temple — Gupt Upasana Mahakal-Mahakali Mandir
                     </h1>
-                    <RedDivider className="mt-3 mb-8" />
+                        <div className="mt-4 mb-4 w-20 h-[2px] mx-auto bg-[#a0101b] rounded-full" />
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
                         <div className="space-y-5 text-gray-700 text-[15px] leading-8">
@@ -484,6 +612,7 @@ const AboutPage = () => {
                     </p>
                 </section> */}
 
+                <SacredGallery />
 
                 {/* ── SECTION 10: DARSHAN AND CONTACT ────────────────────────── */}
                 <section className="mb-14">
@@ -493,39 +622,39 @@ const AboutPage = () => {
                     <RedDivider className="mt-2.5 mb-6" />
 
                     <div className="space-y-3.5 text-sm sm:text-[15px] text-[#374151]">
-                        <div className="flex items-start gap-3">
+                        {/* <div className="flex items-start gap-3">
                             <span className="text-[#a0101b] text-base mt-0.5 font-bold">•</span>
                             <p>
-                                <strong className="text-[#a0101b]">Salt Lake Boro Maa Public Darshan:</strong>{" "}
+                                <strong className="text-[#a0101b]">Boro Maa Darshan:</strong>{" "}
                                 Open daily during regular mandir timings (Morning 8:00 AM – 12:30 PM &amp; Evening 4:30 PM – 9:00 PM).
                             </p>
-                        </div>
+                        </div> */}
 
                         <div className="flex items-start gap-3">
                             <span className="text-[#a0101b] text-base mt-0.5 font-bold">•</span>
                             <p>
                                 <strong className="text-[#a0101b]">Gupt Mandir &amp; Special Rituals:</strong>{" "}
-                                Access is subject to temple protocols and prior consultation with our sadhaks.
+                                Access is subject to temple protocols and prior consultation with us.
                             </p>
                         </div>
 
                         <div className="flex items-start gap-3">
-                            <span className="text-[#a0101b] text-base mt-0.5 font-bold">•</span>
+                            <span className=" text-base mt-0.5 font-bold">•</span>
                             <p>
-                                <strong className="text-gray-800">Mandir Address:</strong>{" "}
+                                <strong className="text-[#a0101b]">Mandir Address:</strong>{" "}
                                 BC 160, Sector 1, Salt Lake, Kolkata – 700064, West Bengal, India.
                             </p>
                         </div>
 
                         <div className="flex items-start gap-3">
-                            <span className="text-[#a0101b] text-base mt-0.5 font-bold">•</span>
+                            <span className="text-base mt-0.5 font-bold">•</span>
                             <p>
-                                <strong className="text-gray-800">General Enquiries:</strong>{" "}
-                                <a href="mailto:guptupasana@gmail.com" className="text-[#a0101b] hover:underline font-semibold">
+                                <strong className="text-[#a0101b] ">General Enquiries:</strong>{" "}
+                                <a href="mailto:guptupasana@gmail.com" className="hover:underline font-semibold">
                                     guptupasana@gmail.com
                                 </a>{" "}
                                 |{" "}
-                                <a href="tel:+919674933763" className="text-[#a0101b] hover:underline font-semibold">
+                                <a href="tel:+919674933763" className=" hover:underline font-semibold">
                                     +91 9674933763
                                 </a>
                             </p>
@@ -545,10 +674,14 @@ const AboutPage = () => {
                             to="/donate"
                             className="inline-flex items-center gap-2 px-6 py-3 rounded-full border border-[#a0101b]/40 text-[#a0101b] font-bold text-xs sm:text-sm hover:bg-[#a0101b]/5 transition"
                         >
-                            Offer Seva / Donation →
+                            Offer Seva →
                         </Link>
                     </div>
                 </section>
+
+
+                {/* ── SECTION: FIND US / GOOGLE MAP ─────────────────────── */}
+
 
 
                 {/* ── FOOTER SIGN-OFF (Exact from bottom of screenshot) ──────── */}
@@ -562,6 +695,86 @@ const AboutPage = () => {
                 </footer> */}
 
             </main>
+                            <section className="mb-8 mt-16  max-w-7xl mx-auto ">
+
+                    {/* Heading */}
+                    <div className="text-center mb-8">
+
+                        <h2 className="mt-2 text-2xl sm:text-3xl md:text-4xl font-serif font-black text-[#a0101b]">
+                            Find Us at Gupt Upasana Mandir
+                        </h2>
+
+                            <div className="mt-4 mb-4 w-20 h-[2px] mx-auto bg-[#a0101b] rounded-full" />
+
+                        <p className="text-sm sm:text-[15px] text-gray-600 max-w-2xl mx-auto leading-7">
+                            Visit Gupt Upasana Mandir and experience a sacred space
+                            of devotion, faith and divine blessings.
+                        </p>
+                    </div>
+
+                    {/* Map + Location Details */}
+                    <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 lg:gap-7">
+
+                        {/* Google Map */}
+                        <div className="lg:col-span-2 relative rounded-2xl overflow-hidden border border-[#a0101b]/20 shadow-lg h-[320px] sm:h-[400px] lg:h-[460px] bg-[#f5ede2]">
+
+                            <iframe
+                                title="Gupt Upasana Mandir Location"
+                                src="https://maps.google.com/maps?q=22.5918454,88.4040757&z=17&output=embed"
+                                width="100%"
+                                height="100%"
+                                style={{ border: 0 }}
+                                allowFullScreen
+                                loading="lazy"
+                                referrerPolicy="no-referrer-when-downgrade"
+                            />
+
+                        </div>
+
+                        {/* Location Information */}
+                        <div className="rounded-2xl bg-[#4a0a0d] text-white p-6 sm:p-8 flex flex-col justify-center shadow-lg relative overflow-hidden">
+
+                            <div className="relative z-10">
+
+                                         <h3 className="text-2xl sm:text-3xl font-serif leading-10 tracking-wider text-[#e7c66b] mt-3 mb-5">
+                                    Gupt Upasana
+                                    <br />
+                                    Mahakal-Mahakali Mandir
+                                </h3>
+
+                                <div className="h-px bg-[#e7c66b]/30 mb-5" />
+
+
+                                <div className="flex items-start gap-3 mb-6">
+                                    <MapPin size={19} className="text-[#e7c66b] shrink-0 mt-1" />
+
+                                    <p className="text-sm leading-7 text-white/85">
+                                        BC 160, Sector 1,
+                                        Salt Lake, Kolkata – 700064,
+                                        West Bengal, India.
+                                    </p>
+                                </div>
+
+                                <a
+                                    href="https://www.google.com/maps/place/Gupt+Upasana/@22.5918454,88.4040757,17z"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="inline-flex items-center justify-center gap-2 w-full px-5 py-3.5 rounded-full bg-[#e7c66b] text-[#4a0a0d] font-bold text-sm hover:bg-[#f5d98b] transition-all duration-300 shadow-md"
+                                >
+                                    {/* <MapPin size={17} /> */}
+                                    Get Directions
+                                    <ArrowRight size={17} />
+                                </a>
+
+                                <p className="text-[11px] text-white/50 text-center mt-5">
+                                    We look forward to welcoming you.
+                                </p>
+
+                            </div>
+                        </div>
+
+                    </div>
+                </section>
         </div>
     );
 };

@@ -24,7 +24,7 @@ import { useAuth } from "../context/AuthContext";
 
 const TOKEN_KEY = "gupt upasana";
 
-// ── Quick suggestions for Reason for Visit ────────────────────────────────────
+// ── Quick suggestions for Reason for Visit ───
 const QUICK_REASONS = [
     "Seeking blessings and participating in the special puja.",
     "Devotional Darshan & Pranaam to Boro Maa",
@@ -34,7 +34,7 @@ const QUICK_REASONS = [
     "Special Birthday / Anniversary Thanksgiving Puja"
 ];
 
-// ── Status Badge Styler ───────────────────────────────────────────────────────
+// ── Status Badge Styler ──
 const StatusBadge = ({ status = "pending" }) => {
     const s = String(status).toLowerCase();
     if (s === "approved" || s === "confirmed") {
@@ -65,7 +65,7 @@ const StatusBadge = ({ status = "pending" }) => {
     );
 };
 
-// ── Format Helper ─────────────────────────────────────────────────────────────
+// ── Format Helper ──
 const formatDateTime = (isoString) => {
     if (!isoString) return "—";
     try {
@@ -95,7 +95,7 @@ const BookVisitPage = () => {
     const [formData, setFormData] = useState({
         type: "individual",
         visitDate: "",
-        reasonForVisit: "Seeking blessings and participating in the special puja.",
+        reasonForVisit: "",
         sankalp: "",
         companyName: "",
         authorisedContact: "",
@@ -314,7 +314,7 @@ const BookVisitPage = () => {
             </div>
 
             {/* ── MAIN CONTAINER ───────────────────────────────────────────── */}
-            <div className="max-w-5xl mx-auto px-4 sm:px-6 -mt-8 relative z-20">
+            <div className=" px-4 sm:px-6 -mt-8 relative z-20 max-w-7xl mx-auto">
 
                 {/* ── NOT LOGGED IN ALERT (prominently highlighted) ──────────── */}
                 {!token && (
@@ -732,10 +732,10 @@ const BookVisitPage = () => {
                                             +91 9674933763
                                         </a>
                                     </div>
-                                    <div className="flex items-center gap-2 text-white/80">
+                                    {/* <div className="flex items-center gap-2 text-white/80">
                                         <Info size={13} className="text-[#FFD700]" />
                                         <span>Nearest Landmark: Salt Lake Tank No. 2</span>
-                                    </div>
+                                    </div> */}
                                 </div>
                             </div>
 
@@ -955,6 +955,86 @@ const BookVisitPage = () => {
                     </div>
                 )}
             </div>
+                        <section className="mb-8 mt-16  max-w-7xl mx-auto ">
+
+                    {/* Heading */}
+                    <div className="text-center mb-8">
+
+                        <h2 className="mt-2 text-2xl sm:text-3xl md:text-4xl font-serif font-black text-[#a0101b]">
+                            Find Us at Gupt Upasana Mandir
+                        </h2>
+
+                            <div className="mt-4 mb-4 w-20 h-[2px] mx-auto bg-[#a0101b] rounded-full" />
+
+                        <p className="text-sm sm:text-[15px] text-gray-600 max-w-2xl mx-auto leading-7">
+                            Visit Gupt Upasana Mandir and experience a sacred space
+                            of devotion, faith and divine blessings.
+                        </p>
+                    </div>
+
+                    {/* Map + Location Details */}
+                    <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 lg:gap-7">
+
+                        {/* Google Map */}
+                        <div className="lg:col-span-2 relative rounded-2xl overflow-hidden border border-[#a0101b]/20 shadow-lg h-[320px] sm:h-[400px] lg:h-[460px] bg-[#f5ede2]">
+
+                            <iframe
+                                title="Gupt Upasana Mandir Location"
+                                src="https://maps.google.com/maps?q=22.5918454,88.4040757&z=17&output=embed"
+                                width="100%"
+                                height="100%"
+                                style={{ border: 0 }}
+                                allowFullScreen
+                                loading="lazy"
+                                referrerPolicy="no-referrer-when-downgrade"
+                            />
+
+                        </div>
+
+                        {/* Location Information */}
+                        <div className="rounded-2xl bg-[#4a0a0d] text-white p-6 sm:p-8 flex flex-col justify-center shadow-lg relative overflow-hidden">
+
+                            <div className="relative z-10">
+
+                                         <h3 className="text-2xl sm:text-3xl font-serif leading-10 tracking-wider text-[#e7c66b] mt-3 mb-5">
+                                    Gupt Upasana
+                                    <br />
+                                    Mahakal-Mahakali Mandir
+                                </h3>
+
+                                <div className="h-px bg-[#e7c66b]/30 mb-5" />
+
+
+                                <div className="flex items-start gap-3 mb-6">
+                                    <MapPin size={19} className="text-[#e7c66b] shrink-0 mt-1" />
+
+                                    <p className="text-sm leading-7 text-white/85">
+                                        BC 160, Sector 1,
+                                        Salt Lake, Kolkata – 700064,
+                                        West Bengal, India.
+                                    </p>
+                                </div>
+
+                                <a
+                                    href="https://www.google.com/maps/place/Gupt+Upasana/@22.5918454,88.4040757,17z"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="inline-flex items-center justify-center gap-2 w-full px-5 py-3.5 rounded-full bg-[#e7c66b] text-[#4a0a0d] font-bold text-sm hover:bg-[#f5d98b] transition-all duration-300 shadow-md"
+                                >
+                                    {/* <MapPin size={17} /> */}
+                                    Get Directions
+                                    <ArrowRight size={17} />
+                                </a>
+
+                                <p className="text-[11px] text-white/50 text-center mt-5">
+                                    We look forward to welcoming you.
+                                </p>
+
+                            </div>
+                        </div>
+
+                    </div>
+                </section>
         </div>
     );
 };

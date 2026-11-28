@@ -3,7 +3,7 @@ import toast from "react-hot-toast";
 import {
     IndianRupee,
     Package,
-    Sparkles,
+    Tags,
     Bell,
     LogOut,
     PanelLeftClose,
@@ -53,6 +53,7 @@ const navItems = [
     { label: "Donation", to: "/admin/donations", icon: IndianRupee },
     { label: "Donation Package", to: "/admin/donation-packages", icon: Package },
     { label: "Services", to: "/admin/services", icon: PujaKalashIcon },
+    { label: "Service Subcategories", to: "/admin/service-sub-categories", icon: Tags },
     { label: "Puja Updates", to: "/admin/puja-updates", icon: Bell },
     { label: "All Users", to: "/admin/all-users", icon: User },
 ];

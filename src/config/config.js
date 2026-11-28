@@ -17,8 +17,10 @@ export const bookVisitUrl = {
     create: `${BASE_URL}/api/bookVisits`,
     getbyUser: `${BASE_URL}/api/bookVisits/my`,
     getbyAdmin: `${BASE_URL}/api/bookVisits/admin/all`,
-    statusByAdmin: `${BASE_URL}/api/bookVisits/admin/status`
+    statusByAdmin: `${BASE_URL}/api/bookVisits/admin/status`,
+    me: `${BASE_URL}/api/bookVisits/my`   
 };
+
 export const pujaUpdatesUrl = {
     get: `${BASE_URL}/api/puja-updates`,
     adminGetAll: `${BASE_URL}/api/puja-updates/admin/all`,
@@ -45,6 +47,8 @@ export const donationUrl = {
 export const serviceUrl = {
     packages: `${BASE_URL}/api/services`,
     adminAll: `${BASE_URL}/api/services/admin/all`,
+    subCategories: `${BASE_URL}/api/service-sub-categories`,
+    subCategory: (id) => `${BASE_URL}/api/service-sub-categories/${id}`,
     getById: (id) => `${BASE_URL}/api/services/${id}`,
     create: `${BASE_URL}/api/services`,
     update: (id) => `${BASE_URL}/api/services/${id}`,
