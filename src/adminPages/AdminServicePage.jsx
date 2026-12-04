@@ -25,12 +25,11 @@ const TOKEN_KEY = "admin_gupt";
 const MAX_IMG_BYTES = 200 * 1024;
 const categories = [
     { value: "regular_puja", label: "Regular Puja" },
-    { value: "havan", label: "Havan / Yagya" },
+    { value: "havan", label: "Havan" },
     { value: "seva", label: "Seva" },
-    { value: "special_puja", label: "Special / Festival Puja" },
+    { value: "special_puja", label: "Special Puja" },
 ];
 const frequencies = [
-    { value: "daily", label: "Daily" },
     { value: "weekly", label: "Weekly" },
     { value: "monthly", label: "Monthly" },
     { value: "half_yearly", label: "Half-yearly" },
@@ -40,11 +39,11 @@ const fieldClass = "w-full rounded-xl border border-gray-200 bg-white px-4 py-3 
 const labelClass = "mb-2 block text-[11px] font-semibold uppercase tracking-wider text-gray-500";
 const emptyForm = {
     serviceName: "",
-    serviceCategory: "special_puja",
+    serviceCategory: "regular_puja",
     serviceDescription: "",
-    status: "published",
+    status: "draft",
     active: true,
-    serviceAmounts: [{ amount: "", label: "", frequency: "", serviceSubCategory: "" }],
+    serviceAmounts: [{ amount: "", label: "", frequency: "" }],
     serviceBenefits: [""],
     serviceRules: [""],
 };
@@ -55,11 +54,6 @@ const formatCurrency = (amount) => new Intl.NumberFormat("en-IN", {
     maximumFractionDigits: 0,
 }).format(Number(amount) || 0);
 
-const getSubCategoryId = (value) => {
-    const id = value && typeof value === "object" ? value._id : value;
-    return id?.toString().trim() || "";
-};
-
 const requestPackages = async () => {
     const token = localStorage.getItem(TOKEN_KEY);
     const response = await axios.get(serviceUrl.adminAll, {
@@ -69,21 +63,10 @@ const requestPackages = async () => {
     return response.data.packages || [];
 };
 
-const requestSubCategories = async () => {
-    const token = localStorage.getItem(TOKEN_KEY);
-    const response = await axios.get(serviceUrl.subCategories, {
-        headers: { Authorization: `Bearer ${token}` },
-    });
-    if (!response.data?.success) throw new Error("Unable to fetch service subcategories.");
-    return response.data.serviceSubCategories || [];
-};
-
 const AdminServicePage = () => {
     const navigate = useNavigate();
     const fileInputRef = useRef(null);
     const [packages, setPackages] = useState([]);
-    const [subCategories, setSubCategories] = useState([]);
-    const [subCategoryError, setSubCategoryError] = useState("");
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
     const [search, setSearch] = useState("");
@@ -138,23 +121,6 @@ const AdminServicePage = () => {
         return () => { cancelled = true; };
     }, [navigate]);
 
-    useEffect(() => {
-        let cancelled = false;
-        requestSubCategories()
-            .then((items) => {
-                if (!cancelled) {
-                    setSubCategories(items);
-                    setSubCategoryError("");
-                }
-            })
-            .catch((err) => {
-                if (cancelled) return;
-                if (handleAdminAuthError(err, navigate)) return;
-                setSubCategoryError(err.response?.data?.message || err.message || "Unable to fetch service subcategories.");
-            });
-        return () => { cancelled = true; };
-    }, [navigate]);
-
     const stats = useMemo(() => ({
         total: packages.length,
         published: packages.filter((item) => item.status === "published" && item.active).length,
@@ -197,7 +163,7 @@ const AdminServicePage = () => {
         setEditing(null);
         setForm({
             ...emptyForm,
-            serviceAmounts: [{ amount: "", label: "", frequency: "", serviceSubCategory: "" }],
+            serviceAmounts: [{ amount: "", label: "", frequency: "" }],
             serviceBenefits: [""],
             serviceRules: [""],
         });
@@ -217,13 +183,12 @@ const AdminServicePage = () => {
             status: item.status || "draft",
             active: item.active !== false,
             serviceAmounts: item.serviceAmounts?.length
-                ? item.serviceAmounts.map((amount) => ({
-                    amount: amount.amount ?? "",
-                    label: amount.label || "",
-                    frequency: amount.frequency || "",
-                    serviceSubCategory: getSubCategoryId(amount.serviceSubCategory),
+                ? item.serviceAmounts.map(({ amount, label, frequency }) => ({
+                    amount: amount ?? "",
+                    label: label || "",
+                    frequency: frequency || "",
                 }))
-                : [{ amount: "", label: "", frequency: "", serviceSubCategory: "" }],
+                : [{ amount: "", label: "", frequency: "" }],
             serviceBenefits: item.serviceBenefits?.length ? [...item.serviceBenefits] : [""],
             serviceRules: item.serviceRules?.length ? [...item.serviceRules] : [""],
         });
@@ -256,17 +221,14 @@ const AdminServicePage = () => {
         if (!form.serviceName.trim()) return "Service name is required.";
         const amounts = form.serviceAmounts.filter((item) => Number(item.amount) >= 1);
         if (!amounts.length) return "Add at least one amount option of ₹1 or more.";
-        if (amounts.some((item) => !item.serviceSubCategory)) return "Select a subcategory for each amount option.";
         if (form.serviceAmounts.some((item) => item.amount && Number(item.amount) < 1)) {
             return "Each amount must be at least ₹1.";
         }
         if (form.serviceCategory === "regular_puja") {
             if (amounts.some((item) => !item.frequency)) return "Select a frequency for each regular puja amount.";
-            const subCategoryFrequencyPairs = amounts.map((item) => (
-                `${getSubCategoryId(item.serviceSubCategory)}:${item.frequency}`
-            ));
-            if (new Set(subCategoryFrequencyPairs).size !== subCategoryFrequencyPairs.length) {
-                return "Each regular puja subcategory and frequency combination must be unique.";
+            const selectedFrequencies = amounts.map((item) => item.frequency);
+            if (new Set(selectedFrequencies).size !== selectedFrequencies.length) {
+                return "Each regular puja amount must have a different frequency.";
             }
         }
         return "";
@@ -298,7 +260,6 @@ const AdminServicePage = () => {
                 amount: Number(item.amount),
                 ...(item.label.trim() && { label: item.label.trim() }),
                 ...(form.serviceCategory === "regular_puja" && { frequency: item.frequency }),
-                serviceSubCategory: getSubCategoryId(item.serviceSubCategory),
             }))));
         payload.append("serviceBenefits", JSON.stringify(form.serviceBenefits.map((item) => item.trim()).filter(Boolean)));
         payload.append("serviceRules", JSON.stringify(form.serviceRules.map((item) => item.trim()).filter(Boolean)));
@@ -452,7 +413,6 @@ const AdminServicePage = () => {
                                             <span key={amount._id} className="rounded-lg border border-[#eee8dc] bg-white px-2.5 py-1.5 text-xs font-semibold text-[#4a0a0d]">
                                                 {formatCurrency(amount.amount)}{amount.label ? ` · ${amount.label}` : ""}
                                                 {amount.frequency ? ` · ${frequencies.find((frequency) => frequency.value === amount.frequency)?.label || amount.frequency}` : ""}
-                                                {amount.serviceSubCategory?.name ? ` · ${amount.serviceSubCategory.name}` : ""}
                                             </span>
                                         ))}
                                     </div>
@@ -494,11 +454,7 @@ const AdminServicePage = () => {
                                 </div>
                                 <div>
                                     <label className={labelClass}>Category *</label>
-                                    <select value={form.serviceCategory} onChange={(event) => setForm((previous) => ({
-                                        ...previous,
-                                        serviceCategory: event.target.value,
-                                        serviceAmounts: previous.serviceAmounts.map((amount) => ({ ...amount, serviceSubCategory: "" })),
-                                    }))} className={fieldClass}>
+                                    <select value={form.serviceCategory} onChange={(event) => setField("serviceCategory", event.target.value)} className={fieldClass}>
                                         {categories.map((category) => <option key={category.value} value={category.value}>{category.label}</option>)}
                                     </select>
                                 </div>
@@ -533,21 +489,11 @@ const AdminServicePage = () => {
 
                             <section className="rounded-2xl border border-[#f0ece4] bg-[#fcfaf5] p-4 sm:p-5">
                                 <h3 className="mb-4 text-sm font-bold text-[#4a0a0d]">Service amount options</h3>
-                                {subCategoryError && <p role="alert" className="mb-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{subCategoryError}</p>}
-                                {!subCategories.some((item) => item.serviceCategory === form.serviceCategory) && (
-                                    <p className="mb-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">Create a subcategory for this service category before adding amount options.</p>
-                                )}
                                 <div className="space-y-3">
                                     {form.serviceAmounts.map((amount, index) => (
-                                        <div key={index} className="grid gap-3 sm:grid-cols-[1fr_1.2fr_1fr_1fr_auto]">
+                                        <div key={index} className="grid gap-3 sm:grid-cols-[1fr_1.2fr_1fr_auto]">
                                             <input type="number" min="1" step="1" value={amount.amount} onChange={(event) => setArrayItem("serviceAmounts", index, event.target.value, "amount")} placeholder="Amount (₹)" className={fieldClass} />
                                             <input value={amount.label} onChange={(event) => setArrayItem("serviceAmounts", index, event.target.value, "label")} placeholder="Label (optional)" className={fieldClass} />
-                                            <select value={getSubCategoryId(amount.serviceSubCategory)} onChange={(event) => setArrayItem("serviceAmounts", index, event.target.value, "serviceSubCategory")} className={fieldClass}>
-                                                <option value="">Select subcategory</option>
-                                                {subCategories.filter((item) => item.serviceCategory === form.serviceCategory).map((item) => (
-                                                    <option key={item._id} value={item._id}>{item.name}</option>
-                                                ))}
-                                            </select>
                                             {form.serviceCategory === "regular_puja" ? (
                                                 <select value={amount.frequency} onChange={(event) => setArrayItem("serviceAmounts", index, event.target.value, "frequency")} className={fieldClass}>
                                                     <option value="">Select frequency</option>
@@ -557,7 +503,7 @@ const AdminServicePage = () => {
                                             <button type="button" onClick={() => removeArrayItem("serviceAmounts", index)} disabled={form.serviceAmounts.length === 1} aria-label="Remove amount" className="flex h-11 w-11 items-center justify-center rounded-xl bg-red-50 text-red-600 disabled:opacity-40"><Trash2 size={16} /></button>
                                         </div>
                                     ))}
-                                    <button type="button" onClick={() => addArrayItem("serviceAmounts", { amount: "", label: "", frequency: "", serviceSubCategory: "" })} className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#98701b]"><Plus size={15} /> Add amount option</button>
+                                    <button type="button" onClick={() => addArrayItem("serviceAmounts", { amount: "", label: "", frequency: "" })} className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#98701b]"><Plus size={15} /> Add amount option</button>
                                 </div>
                             </section>
 

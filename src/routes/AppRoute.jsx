@@ -25,10 +25,14 @@ import ResetPassword from "../pages/ResetPassword";
 import AdminAllUsers from "../adminPages/AdminAllUsers";
 import AboutPage from "../pages/AboutPage";
 import BookVisitPage from "../pages/BookVisitPage";
-import ServiceBookingPage from "../pages/ServiceBookingPage";
-import AdminSerPackage from "../adminPages/AdminSerPackage.jsx.jsx";
+import ServicePage from "../pages/ServicePage";
+import AdminSerPackage from "../adminPages/AdminSerPackage.jsx";
+import AdminSerCategories from "../adminPages/AdminSerCategories";
 import AdminSubCategory from "../adminPages/AdminSubCategory";
 import AdminVisitReq from "../adminPages/AdminVisitReq.jsx";
+import PujaPage from "../pages/PujaPage.jsx";
+import AdminSerBooking from "../adminPages/AdminSerBooking.jsx";
+import ServiceDetailsPage from "../pages/ServiceDetailsPage.jsx";
 
 // Redirect admin based on token
 const AdminRedirect = () => {
@@ -57,6 +61,7 @@ const AppRoute = () => {
                     <Route path="/contact" element={<ContactPage />} />
                     <Route path="/about" element={<AboutPage />} />
                     <Route path="/donate" element={<DonatePage />} />
+                    <Route path="/puja" element={<PujaPage />} />
                     <Route
                         path="/donation"
                         element={<Navigate to="/donate" replace />}
@@ -66,9 +71,10 @@ const AppRoute = () => {
                         element={<DonationSuccessPage />}
                     />
                     <Route path="/book-visit" element={<BookVisitPage />} />
-                    <Route path="/services" element={<ServiceBookingPage />} />
+                    <Route path="/seva-offering" element={<ServicePage />} />
+                    <Route path="/seva-offering/:id" element={<ServiceDetailsPage />} />
                     <Route
-                        path="/service-booking"
+                        path="/"
                         element={<Navigate to="/services" replace />}
                     />
                     <Route path="/my-donations" element={<MyDonationsPage />} />
@@ -105,13 +111,22 @@ const AppRoute = () => {
                         path="/admin/donation-packages"
                         element={<AdminDonPackage />}
                     />
-                      <Route
+                    <Route
+                        path="/admin/service-bookings"
+                        element={<AdminSerBooking />}
+                    />
+
+                    <Route
                         path="/admin/visit-requests"
                         element={<AdminVisitReq />}
                     />
                     <Route
                         path="/admin/services"
                         element={<AdminSerPackage />}
+                    />
+                    <Route
+                        path="/admin/service-categories"
+                        element={<AdminSerCategories />}
                     />
                     <Route
                         path="/admin/service-sub-categories"

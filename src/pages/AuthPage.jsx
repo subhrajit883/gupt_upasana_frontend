@@ -142,9 +142,9 @@ const RegisterForm = ({ onSuccess }) => {
             return;
         }
 
-        // Limit size to 5MB
-        if (file.size > 5 * 1024 * 1024) {
-            setImgError("Image size must be less than 5MB.");
+        // Limit size to 200KB
+        if (file.size > 200 * 1024) {
+            setImgError("Image size must be less than 200KB.");
             return;
         }
 
@@ -166,7 +166,7 @@ const RegisterForm = ({ onSuccess }) => {
         e.preventDefault();
         setErr("");
 
-        if (form.phone.length !== 10) {
+        if (form.phone && form.phone.length !== 10) {
             setErr("Please enter a valid 10-digit mobile number.");
             return;
         }
@@ -213,261 +213,251 @@ const RegisterForm = ({ onSuccess }) => {
     const passwordClass = `${inputClass} pr-12`;
 
     return (
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleSubmit} className="space-y-5">
 
-            {/* Profile Photo Upload Section */}
-            <div className="flex flex-col items-center justify-center ">
-                <input
-                    type="file"
-                    ref={fileInputRef}
-                    onChange={handleFileChange}
-                    accept="image/png,image/jpeg,image/jpg,image/webp"
-                    className="hidden"
-                />
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
 
-                {/* Profile Photo Upload */}
-                <div className="flex items-center gap-3">
-                    <div
-                        onClick={() => fileInputRef.current?.click()}
-                        className="w-16 h-16 shrink-0 rounded-xl border border-dashed border-[#8B0000]/40 bg-[#FBF3E0] flex items-center justify-center overflow-hidden cursor-pointer hover:border-[#8B0000] transition-all"
-                    >
-                        {userImgPreview ? (
-                            <img
-                                src={userImgPreview}
-                                alt="User Preview"
-                                className="w-full h-full object-cover"
-                            />
-                        ) : (
-                            <FieldIcon name="image" />
-                        )}
-                    </div>
-
-                    <div className="flex flex-col gap-1.5">
+                {/* ROW 1 — Name (full width) */}
+                <div className="sm:col-span-2">
+                    <label className="block text-xs font-semibold text-[#6b5a3a] mb-1.5 uppercase tracking-wider">
+                        Full Name <span className="text-red-500">*</span>
+                    </label>
+                    <div className="relative">
+                        <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                            <FieldIcon name="name" />
+                        </div>
                         <input
-                            type="file"
-                            ref={fileInputRef}
-                            onChange={handleFileChange}
-                            accept="image/png,image/jpeg,image/jpg,image/webp"
-                            className="hidden"
+                            name="name"
+                            type="text"
+                            value={form.name}
+                            onChange={handleChange}
+                            placeholder="Your full name"
+                            required
+                            autoComplete="name"
+                            className={inputClass}
                         />
+                    </div>
+                </div>
 
-                        <button
-                            type="button"
-                            onClick={() => fileInputRef.current?.click()}
-                            className="px-4 py-2 rounded-lg bg-[#8B0000] text-[#FFD700] text-xs font-semibold hover:bg-[#6b0000] transition-colors w-fit"
+                {/* ROW 2 — Email (left) + Phone (right) */}
+                <div>
+                    <label className="block text-xs font-semibold text-[#6b5a3a] mb-1.5 uppercase tracking-wider">
+                        Email <span className="text-red-500">*</span>
+                    </label>
+                    <div className="relative">
+                        <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                            <FieldIcon name="email" />
+                        </div>
+                        <input
+                            name="email"
+                            type="email"
+                            value={form.email}
+                            onChange={handleChange}
+                            placeholder="Enter your email"
+                            required
+                            autoComplete="email"
+                            className={inputClass}
+                        />
+                    </div>
+                </div>
+
+                <div>
+                    <label className="block text-xs font-semibold text-[#6b5a3a] mb-1.5 uppercase tracking-wider">
+                        Phone<span className="text-red-500">*</span>
+                    </label>
+                    <div className="relative">
+                        <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                            <FieldIcon name="phone" />
+                        </div>
+                        <input
+                            name="phone"
+                            type="tel"
+                            inputMode="numeric"
+                            pattern="[0-9]{10}"
+                            maxLength={10}
+                            value={form.phone}
+                            onChange={handleChange}
+                            placeholder="10-digit mobile (optional)"
+                            autoComplete="tel"
+                            className={inputClass}
+                        />
+                    </div>
+                </div>
+
+                {/* ROW 3 — Type of Devotee (left) + Upload Photo (right) */}
+                <div>
+                    <label className="block text-xs font-semibold text-[#6b5a3a] mb-1.5 uppercase tracking-wider">
+                        Type of Devotee
+                    </label>
+                    <div className="relative">
+                        <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                            <FieldIcon name="type" />
+                        </div>
+                        <select
+                            name="type"
+                            value={form.type}
+                            onChange={handleChange}
+                            className={`${inputClass} appearance-none pr-10 cursor-pointer`}
                         >
-                            {userImgPreview ? "Change Photo" : "Upload Photo"}
-                        </button>
+                            <option value="individual">Individual Devotee</option>
+                            <option value="organisation">Organisation</option>
+                        </select>
+                        <div className="absolute inset-y-0 right-0 pr-4 flex items-center pointer-events-none text-[#8B0000]/60">
+                            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                                <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
+                            </svg>
+                        </div>
+                    </div>
+                    {form.type === "organisation" && (
+                        <div className="relative mt-3">
+                            <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                                <FieldIcon name="companyName" />
+                            </div>
+                            <input
+                                name="companyName"
+                                type="text"
+                                value={form.companyName}
+                                onChange={handleChange}
+                                placeholder="Company / Organisation Name"
+                                className={inputClass}
+                            />
+                        </div>
+                    )}
+                </div>
 
-                        <span className="text-[11px] text-[#9c8a6a]">
-                            JPG, PNG or WEBP (Max 200kb)
-                        </span>
-
-                        {userImgPreview && (
+                <div>
+                    <label className="block text-xs font-semibold text-[#6b5a3a] mb-1.5 uppercase tracking-wider">
+                        Upload Photo
+                    </label>
+                    <input
+                        type="file"
+                        ref={fileInputRef}
+                        onChange={handleFileChange}
+                        accept="image/png,image/jpeg,image/jpg,image/webp"
+                        className="hidden"
+                    />
+                    <div className="flex items-center gap-3">
+                        <div
+                            onClick={() => fileInputRef.current?.click()}
+                            className="w-14 h-14 shrink-0 rounded-xl border-2 border-dashed border-[#8B0000]/30 bg-[#FBF3E0] flex items-center justify-center overflow-hidden cursor-pointer hover:border-[#8B0000] transition-all"
+                        >
+                            {userImgPreview ? (
+                                <img src={userImgPreview} alt="Preview" className="w-full h-full object-cover" />
+                            ) : (
+                                <FieldIcon name="image" />
+                            )}
+                        </div>
+                        <div className="flex flex-col gap-1">
                             <button
                                 type="button"
-                                onClick={handleRemoveImage}
-                                className="text-xs text-red-600 hover:text-red-800 font-medium text-left"
+                                onClick={() => fileInputRef.current?.click()}
+                                className="px-3 py-1.5 rounded-lg bg-[#8B0000] text-[#FFD700] text-xs font-semibold hover:bg-[#6b0000] transition w-fit"
                             >
-                                Remove photo
+                                {userImgPreview ? "Change" : "Choose"}
                             </button>
-                        )}
-
-                        {imgError && (
-                            <p className="text-red-500 text-xs">{imgError}</p>
-                        )}
+                            <span className="text-[10px] text-[#9c8a6a]">JPG, PNG, WEBP · max 200KB</span>
+                            {userImgPreview && (
+                                <button type="button" onClick={handleRemoveImage} className="text-xs text-red-500 hover:text-red-700 font-medium text-left">
+                                    Remove
+                                </button>
+                            )}
+                            {imgError && <p className="text-red-500 text-[10px]">{imgError}</p>}
+                        </div>
                     </div>
                 </div>
 
-
-                {imgError && <p className="text-red-500 text-xs mt-1">{imgError}</p>}
-            </div>
-
-            {/* Name */}
-            <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-                    <FieldIcon name="name" />
-                </div>
-                <input
-                    name="name"
-                    type="text"
-                    value={form.name}
-                    onChange={handleChange}
-                    placeholder="Your full name"
-                    required
-                    autoComplete="name"
-                    className={inputClass}
-                />
-            </div>
-
-            {/* Email */}
-            <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-                    <FieldIcon name="email" />
-                </div>
-                <input
-                    name="email"
-                    type="email"
-                    value={form.email}
-                    onChange={handleChange}
-                    placeholder="Enter your email"
-                    required
-                    autoComplete="email"
-                    className={inputClass}
-                />
-            </div>
-
-            {/* Address */}
-            <div className="relative">
-                <div className="absolute top-4 left-0 pl-4 flex items-start pointer-events-none">
-                    <FieldIcon name="address" />
-                </div>
-                <textarea
-                    name="address"
-                    value={form.address}
-                    onChange={handleChange}
-                    placeholder="Enter your complete address"
-                    required
-                    rows={3}
-                    autoComplete="street-address"
-                    className={`${inputClass} min-h-24 resize-y`}
-                />
-            </div>
-
-            {/* Phone */}
-            <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-                    <FieldIcon name="phone" />
-                </div>
-                <input
-                    name="phone"
-                    type="tel"
-                    inputMode="numeric"
-                    pattern="[0-9]{10}"
-                    maxLength={10}
-                    value={form.phone}
-                    onChange={handleChange}
-                    placeholder="10-digit mobile number"
-                    required
-                    autoComplete="tel"
-                    className={inputClass}
-                />
-            </div>
-
-            {/* Account Type */}
-            <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-                    <FieldIcon name="type" />
-                </div>
-                <select
-                    name="type"
-                    value={form.type}
-                    onChange={handleChange}
-                    className={`${inputClass} appearance-none pr-10 cursor-pointer`}
-                >
-                    <option value="individual">Individual Devotee</option>
-                    <option value="organisation">Organisation</option>
-                </select>
-                <div className="absolute inset-y-0 right-0 pr-4 flex items-center pointer-events-none text-[#8B0000]/60">
-                    <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                        <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
-                    </svg>
-                </div>
-            </div>
-
-            {/* Company Name (Shown for Organisation) */}
-            {form.type === "organisation" && (
-                <div className="relative animate-in fade-in duration-200">
-                    <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-                        <FieldIcon name="companyName" />
+                {/* ROW 4 — Address (full width) */}
+                <div className="sm:col-span-2">
+                    <label className="block text-xs font-semibold text-[#6b5a3a] mb-1.5 uppercase tracking-wider">
+                        Address
+                    </label>
+                    <div className="relative">
+                        <div className="absolute top-4 left-0 pl-4 flex items-start pointer-events-none">
+                            <FieldIcon name="address" />
+                        </div>
+                        <textarea
+                            name="address"
+                            value={form.address}
+                            onChange={handleChange}
+                            placeholder="Enter your complete address (optional)"
+                            rows={3}
+                            autoComplete="street-address"
+                            className={`${inputClass} min-h-24 resize-y`}
+                        />
                     </div>
-                    <input
-                        name="companyName"
-                        type="text"
-                        value={form.companyName}
-                        onChange={handleChange}
-                        placeholder="Company / Organisation Name"
-                        required={form.type === "organisation"}
-                        className={inputClass}
-                    />
                 </div>
-            )}
 
-            {/* Sankalp / Devotional Prayer Wish */}
-            {/* <div className="relative">
-                <div className="absolute top-4 left-0 pl-4 flex items-start pointer-events-none">
-                    <FieldIcon name="sankalp" />
+                {/* ROW 5 — Password (left) + Confirm Password (right) */}
+                <div>
+                    <label className="block text-xs font-semibold text-[#6b5a3a] mb-1.5 uppercase tracking-wider">
+                        Password <span className="text-red-500">*</span>
+                    </label>
+                    <div className="relative">
+                        <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                            <FieldIcon name="password" />
+                        </div>
+                        <input
+                            name="password"
+                            type={showPassword ? "text" : "password"}
+                            value={form.password}
+                            onChange={handleChange}
+                            placeholder="Min. 6 characters"
+                            required
+                            minLength={6}
+                            autoComplete="new-password"
+                            className={`${inputClass} pr-12`}
+                        />
+                        <button
+                            type="button"
+                            onClick={() => setShowPassword((v) => !v)}
+                            aria-label={showPassword ? "Hide password" : "Show password"}
+                            className="absolute inset-y-0 right-0 px-4 flex items-center text-[#8B0000]/70 hover:text-[#8B0000]"
+                        >
+                            <EyeIcon visible={showPassword} />
+                        </button>
+                    </div>
                 </div>
-                <textarea
-                    name="sankalp"
-                    value={form.sankalp}
-                    onChange={handleChange}
-                    placeholder="Your Sankalp / Prayer Wish (e.g. Good health, happiness and prosperity)"
-                    rows={2}
-                    className={`${inputClass} min-h-20 resize-y`}
-                />
-            </div> */}
 
-            {/* Password */}
-            <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-                    <FieldIcon name="password" />
+                <div>
+                    <label className="block text-xs font-semibold text-[#6b5a3a] mb-1.5 uppercase tracking-wider">
+                        Confirm Password <span className="text-red-500">*</span>
+                    </label>
+                    <div className="relative">
+                        <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                            <FieldIcon name="password" />
+                        </div>
+                        <input
+                            name="confirmPassword"
+                            type={showConfirmPassword ? "text" : "password"}
+                            value={form.confirmPassword}
+                            onChange={handleChange}
+                            placeholder="Re-enter password"
+                            required
+                            minLength={6}
+                            autoComplete="new-password"
+                            className={`${inputClass} pr-12`}
+                        />
+                        <button
+                            type="button"
+                            onClick={() => setShowConfirmPassword((v) => !v)}
+                            aria-label={showConfirmPassword ? "Hide password" : "Show password"}
+                            className="absolute inset-y-0 right-0 px-4 flex items-center text-[#8B0000]/70 hover:text-[#8B0000]"
+                        >
+                            <EyeIcon visible={showConfirmPassword} />
+                        </button>
+                    </div>
                 </div>
-                <input
-                    name="password"
-                    type={showPassword ? "text" : "password"}
-                    value={form.password}
-                    onChange={handleChange}
-                    placeholder="Password (minimum 6 characters)"
-                    required
-                    minLength={6}
-                    autoComplete="new-password"
-                    className={passwordClass}
-                />
-                <button
-                    type="button"
-                    onClick={() => setShowPassword((v) => !v)}
-                    aria-label={showPassword ? "Hide password" : "Show password"}
-                    className="absolute inset-y-0 right-0 px-4 flex items-center text-[#8B0000]/70 hover:text-[#8B0000]"
-                >
-                    <EyeIcon visible={showPassword} />
-                </button>
-            </div>
 
-            {/* Confirm Password */}
-            <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-                    <FieldIcon name="password" />
-                </div>
-                <input
-                    name="confirmPassword"
-                    type={showConfirmPassword ? "text" : "password"}
-                    value={form.confirmPassword}
-                    onChange={handleChange}
-                    placeholder="Confirm password"
-                    required
-                    minLength={6}
-                    autoComplete="new-password"
-                    className={passwordClass}
-                />
-                <button
-                    type="button"
-                    onClick={() => setShowConfirmPassword((v) => !v)}
-                    aria-label={showConfirmPassword ? "Hide confirm password" : "Show confirm password"}
-                    className="absolute inset-y-0 right-0 px-4 flex items-center text-[#8B0000]/70 hover:text-[#8B0000]"
-                >
-                    <EyeIcon visible={showConfirmPassword} />
-                </button>
-            </div>
+            </div>{/* end grid */}
 
-            {/* Error Message */}
+            {/* Error */}
             {err && (
                 <p role="alert" className="cursor-pointer text-red-600 text-sm bg-red-50 border border-red-200 rounded-xl px-4 py-2.5">
                     {err}
                 </p>
             )}
 
-            {/* Submit Button */}
+            {/* Submit */}
             <button
                 type="submit"
                 disabled={loading}
@@ -513,6 +503,14 @@ const LoginForm = ({ onSuccess }) => {
 
     return (
         <form onSubmit={handleSubmit} className="space-y-4">
+            {/* Logo */}
+            <div className="flex flex-col items-center gap-2 mb-2">
+                <div className="w-16 h-16 rounded-full border-2 border-[#e9d9a8] bg-[#FBF3E0] flex items-center justify-center shadow-md">
+                    <img src="/logo.png" alt="Gupt Upasana" className="w-12 h-12 object-contain" />
+                </div>
+                <p className="text-[#8B0000] font-black font-serif text-lg tracking-wide mb-2">Gupt Upasana</p>
+                {/* <p className="text-[#9c8a6a] text-xs tracking-widest uppercase">Welcome back</p> */}
+            </div>
             <div className="relative">
                 <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
                     <FieldIcon name="email" />
@@ -641,7 +639,7 @@ const AuthPage = () => {
 
     return (
         <div className="min-h-screen bg-[#f5eee2] flex items-center justify-center px-4 py-12">
-            <div className="w-full max-w-xl">
+            <div className="w-full max-w-3xl">
                 <div className="bg-[#f5eee2] rounded-3xl shadow-2xl shadow-[#8B0000]/15 border border-[#e9d9a8] overflow-hidden">
                     {/* Tabs */}
                     <div className="flex border-b border-[#e9d9a8]">

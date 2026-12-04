@@ -15,10 +15,10 @@ const Footer = () => {
     const quickLinks = [
         { label: "Home", to: "/" },
         { label: "About Us", to: "/about" },
-        { label: "Pujas", to: "/pujas" },
-        { label: "Media", to: "/media" },
+        { label: "Pujas", to: "/puja" },
+        { label: "Seva Offering", to: "/seva-offering" },
         // { label: "Blog", to: "/blog" },
-        { label: "Contact", to: "/contact" },
+        { label: "Visit Us", to: "/book-visit" },
     ];
 
     return (
@@ -78,15 +78,6 @@ const Footer = () => {
 
                         {/* Donation CTA */}
                         <div className="mt-7 flex flex-col items-start gap-4">
-                            {/* <div>
-                                <p className="text-sm font-semibold text-[#e7c66b]">
-                                    Walk the path of devotion
-                                </p>
-                                <p className="mt-1 text-xs text-[#f7f1e3]/50">
-                                    Every offering begins with faith.
-                                </p>
-                            </div> */}
-
                             <Link
                                 to="/donate"
                                 className="group inline-flex items-center gap-2 rounded-full bg-[#e7c66b] px-6 py-3 text-sm font-bold text-[#4a0a0d] shadow-lg shadow-black/20 transition-all duration-300 hover:-translate-y-1 hover:bg-[#f3d98c]"
@@ -98,6 +89,37 @@ const Footer = () => {
                                     className="transition-transform group-hover:translate-x-1 group-hover:-translate-y-1"
                                 />
                             </Link>
+
+                            {/* Social links */}
+                            <div className="flex items-center gap-3">
+                                <a
+                                    href="https://www.instagram.com/gupt.upasana/"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    aria-label="Instagram"
+                                    className="flex h-10 w-10 items-center justify-center rounded-full border border-[#e7c66b]/25 bg-[#e7c66b]/8 text-[#f7f1e3]/65 transition-all duration-300 hover:border-[#e7c66b] hover:bg-[#e7c66b]/20 hover:text-[#e7c66b] hover:-translate-y-0.5"
+                                >
+                                    {/* Instagram SVG */}
+                                    <svg className="w-4.5 h-4.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
+                                        <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
+                                        <circle cx="12" cy="12" r="4" />
+                                        <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" />
+                                    </svg>
+                                </a>
+
+                                <a
+                                    href="https://www.youtube.com/@guptupasana"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    aria-label="YouTube"
+                                    className="flex h-10 w-10 items-center justify-center rounded-full border border-[#e7c66b]/25 bg-[#e7c66b]/8 text-[#f7f1e3]/65 transition-all duration-300 hover:border-[#e7c66b] hover:bg-[#e7c66b]/20 hover:text-[#e7c66b] hover:-translate-y-0.5"
+                                >
+                                    {/* YouTube SVG */}
+                                    <svg className="w-4.5 h-4.5" viewBox="0 0 24 24" fill="currentColor">
+                                        <path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2C0 8.1 0 12 0 12s0 3.9.5 5.8a3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1C24 15.9 24 12 24 12s0-3.9-.5-5.8zM9.7 15.5V8.5l6.3 3.5-6.3 3.5z" />
+                                    </svg>
+                                </a>
+                            </div>
                         </div>
                     </div>
 
@@ -192,8 +214,7 @@ const Footer = () => {
                 </div>
 
 
-                {/* Bottom Section */}
-                <div className="mt-3 pt-2">
+                <div className="mt-3 pt-2 border-t border-[#e7c66b]/10">
                     <div className="flex flex-col items-center justify-between gap-4 text-center sm:flex-row sm:text-left">
 
                         <p className="text-xs text-[#f7f1e3]/45">
@@ -204,9 +225,32 @@ const Footer = () => {
                             . All rights reserved.
                         </p>
 
-                        {/* <p className="text-[11px] font-medium tracking-wide text-[#f7f1e3]/40">
-                            The Ancient Science of Tantra for Kaliyug
-                        </p> */}
+                        <div className="flex items-center gap-3">
+                            <a
+                                href="https://www.instagram.com/gupt.upasana/"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                aria-label="Instagram"
+                                className="text-[#f7f1e3]/40 hover:text-[#e7c66b] transition-colors duration-300"
+                            >
+                                <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
+                                    <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
+                                    <circle cx="12" cy="12" r="4" />
+                                    <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" />
+                                </svg>
+                            </a>
+                            <a
+                                href="https://www.youtube.com/@guptupasana"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                aria-label="YouTube"
+                                className="text-[#f7f1e3]/40 hover:text-[#e7c66b] transition-colors duration-300"
+                            >
+                                <svg className="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
+                                    <path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2C0 8.1 0 12 0 12s0 3.9.5 5.8a3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1C24 15.9 24 12 24 12s0-3.9-.5-5.8zM9.7 15.5V8.5l6.3 3.5-6.3 3.5z" />
+                                </svg>
+                            </a>
+                        </div>
                     </div>
                 </div>
             </div>

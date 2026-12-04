@@ -60,7 +60,6 @@ const SacredGallery = () => {
             </div>
 
             {/* Gallery Grid */}
-            {/* Gallery Grid */}
             {galleryImages.length > 0 ? (
                 <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-5">
                     {galleryImages.map((image, index) => (

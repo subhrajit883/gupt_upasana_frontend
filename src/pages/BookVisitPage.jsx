@@ -37,27 +37,21 @@ const QUICK_REASONS = [
 // ── Status Badge Styler ──
 const StatusBadge = ({ status = "pending" }) => {
     const s = String(status).toLowerCase();
-    if (s === "approved" || s === "confirmed") {
+    if (s === "visited") {
         return (
             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-300">
-                <CheckCircle2 size={13} /> Confirmed
+                <CheckCircle2 size={13} /> Visit Approved
             </span>
         );
     }
-    if (s === "completed") {
-        return (
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-purple-100 text-purple-800 border border-purple-300">
-                🪷 Completed
-            </span>
-        );
-    }
-    if (s === "cancelled" || s === "rejected") {
+    if (s === "not_visited") {
         return (
             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-800 border border-rose-300">
-                <ShieldAlert size={13} /> Cancelled
+                <ShieldAlert size={13} /> Visit Rejected
             </span>
         );
     }
+    // default: "pending"
     return (
         <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800 border border-amber-300">
             <Clock size={13} /> Pending Review
@@ -202,9 +196,9 @@ const BookVisitPage = () => {
             message: formData.message.trim() || "I would like to know more about the upcoming puja arrangements and donation opportunities.",
             visitDate: new Date(formData.visitDate).toISOString(),
             type: formData.type,
-            companyName: formData.type === "organisation" ? formData.companyName.trim() : (formData.companyName.trim() || undefined),
+            companyName: formData.type === "organisation" ? formData.companyName.trim() : undefined,
             authorisedContact: formData.authorisedContact.trim() || (user?.name || "Devotee"),
-            designation: formData.type === "organisation" ? formData.designation.trim() : (formData.designation.trim() || undefined),
+            designation: formData.type === "organisation" ? formData.designation.trim() : undefined,
             sankalp: formData.sankalp.trim() || undefined,
             reasonForVisit: formData.reasonForVisit.trim()
         };
@@ -256,7 +250,7 @@ const BookVisitPage = () => {
                     <span className="text-[18rem] font-bold text-[#FFD700]">ॐ</span>
                 </div>
 
-                <div className="relative z-10 max-w-5xl mx-auto px-6 pt-14 pb-24 text-center">
+                <div className="relative z-10 max-w-5xl mx-auto px-6 pt-14 pb-14 text-center">
 
                     <h1 className="text-3xl sm:text-4xl md:text-5xl font-black text-[#e7c66b] font-serif mb-4 leading-tight">
                         Book a Visit to Gupt Upasana Mandir
@@ -305,20 +299,15 @@ const BookVisitPage = () => {
                     </div>
                 </div>
 
-                {/* Curved bottom edge */}
-                <div className="absolute bottom-0 left-0 right-0 overflow-hidden leading-none pointer-events-none">
-                    <svg viewBox="0 0 1440 45" preserveAspectRatio="none" className="w-full h-8 md:h-12">
-                        <path d="M0,20 C480,45 960,0 1440,20 L1440,45 L0,45 Z" fill="#fcf9f2" />
-                    </svg>
-                </div>
+
             </div>
 
             {/* ── MAIN CONTAINER ───────────────────────────────────────────── */}
-            <div className=" px-4 sm:px-6 -mt-8 relative z-20 max-w-7xl mx-auto">
+            <div className="px-4 sm:px-6 mt-0 relative z-20 max-w-7xl mx-auto">
 
                 {/* ── NOT LOGGED IN ALERT (prominently highlighted) ──────────── */}
                 {!token && (
-                    <div className="mb-8 rounded-3xl bg-gradient-to-r from-[#4a0a0d] via-[#6e0c12] to-[#4a0a0d] p-6 sm:p-7 text-white shadow-xl border-2 border-[#e7c652]/60 flex flex-col sm:flex-row items-center justify-between gap-5 animate-pulse-subtle">
+                    <div className="mb-8 rounded-3xl bg-linear-to-r from-[#4a0a0d] via-[#6e0c12] to-[#4a0a0d] p-6 sm:p-7 text-white shadow-xl border-2 border-[#e7c652]/60 flex flex-col sm:flex-row items-center justify-between gap-5 animate-pulse-subtle">
                         <div className="flex items-start gap-4">
                             <div className="w-12 h-12 rounded-2xl bg-[#e7c652]/20 border border-[#e7c652]/40 flex items-center justify-center text-[#e7c652] shrink-0 mt-0.5">
                                 <Lock size={24} />
@@ -454,7 +443,7 @@ const BookVisitPage = () => {
                                     {/* 1. Visit Type Selector */}
                                     <div>
                                         <label className="block text-xs font-black text-gray-500 uppercase tracking-widest mb-2.5">
-                                            1. Select Visit Category <span className="text-red-500">*</span>
+                                            Select Visit Category <span className="text-red-500">*</span>
                                         </label>
                                         <div className="grid grid-cols-2 gap-3 sm:gap-4">
                                             <button
@@ -513,6 +502,7 @@ const BookVisitPage = () => {
                                                         placeholder="e.g. ABC Technologies Pvt. Ltd."
                                                         className="w-full px-4 py-2.5 rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-[#8B0000] text-sm bg-white"
                                                     />
+
                                                 </div>
 
                                                 <div>
@@ -550,7 +540,7 @@ const BookVisitPage = () => {
                                     <div>
                                         <div className="flex items-center justify-between mb-1.5">
                                             <label className="text-xs font-black text-gray-500 uppercase tracking-widest">
-                                                2. Preferred Date & Time <span className="text-red-500">*</span>
+                                                Preferred Date & Time <span className="text-red-500">*</span>
                                             </label>
                                             <span className="text-[11px] text-gray-400">IST (Indian Standard Time)</span>
                                         </div>
@@ -574,7 +564,7 @@ const BookVisitPage = () => {
                                     {/* 4. Reason for Visit */}
                                     <div>
                                         <label className="block text-xs font-black text-gray-500 uppercase tracking-widest mb-1.5">
-                                            3. Reason / Purpose of Visit <span className="text-red-500">*</span>
+                                            Reason / Purpose of Visit <span className="text-red-500">*</span>
                                         </label>
                                         <input
                                             type="text"
@@ -608,7 +598,7 @@ const BookVisitPage = () => {
                                     <div>
                                         <div className="flex items-center justify-between mb-1.5">
                                             <label className="text-xs font-black text-gray-500 uppercase tracking-widest flex items-center gap-1.5">
-                                                <span>🪷</span> 4. Sacred Devotee Sankalp (Optional)
+                                                Sacred Devotee Sankalp (Optional)
                                             </label>
                                             <span className="text-[11px] text-[#9c7b36] font-semibold">Will be whispered during puja</span>
                                         </div>
@@ -625,7 +615,7 @@ const BookVisitPage = () => {
                                     {/* 6. Message / Special Puja Arrangements */}
                                     <div>
                                         <label className="block text-xs font-black text-gray-500 uppercase tracking-widest mb-1.5">
-                                            5. Special Arrangements / Devotee Message
+                                            Special Arrangements / Devotee Message
                                         </label>
                                         <textarea
                                             rows={3}
@@ -643,7 +633,7 @@ const BookVisitPage = () => {
                                             <button
                                                 type="submit"
                                                 disabled={submitting}
-                                                className="w-full flex items-center justify-center gap-2.5 py-4 px-6 rounded-2xl bg-gradient-to-r from-[#8B0000] via-[#a81016] to-[#8B0000] text-[#FFD700] font-black text-base shadow-xl shadow-[#8B0000]/25 hover:brightness-110 active:scale-[0.99] transition disabled:opacity-60 disabled:cursor-not-allowed"
+                                                className="w-full cursor-pointer flex items-center justify-center gap-2.5 py-4 px-6 rounded-2xl bg-gradient-to-r from-[#8B0000] via-[#a81016] to-[#8B0000] text-[#FFD700] font-black text-base shadow-xl shadow-[#8B0000]/25 hover:brightness-110 active:scale-[0.99] transition disabled:opacity-60 disabled:cursor-not-allowed"
                                             >
                                                 {submitting ? (
                                                     <>
@@ -714,7 +704,7 @@ const BookVisitPage = () => {
                             </div>
 
                             {/* Mandir Location */}
-                            <div className="bg-gradient-to-br from-[#4a0a0d] to-[#250305] text-white rounded-3xl p-6 shadow-md border border-[#e7c652]/30">
+                            <div className="bg-gradient-to-br from-[#8B0000] to-[#4e0202] text-white rounded-3xl p-6 shadow-md border border-[#e7c652]/30">
                                 <h3 className="font-bold text-[#FFD700] text-base mb-3 flex items-center gap-2">
                                     <MapPin size={18} /> Mandir Location
                                 </h3>
@@ -955,86 +945,86 @@ const BookVisitPage = () => {
                     </div>
                 )}
             </div>
-                        <section className="mb-8 mt-16  max-w-7xl mx-auto ">
+            <section className="mb-8 mt-16  max-w-7xl mx-auto ">
 
-                    {/* Heading */}
-                    <div className="text-center mb-8">
+                {/* Heading */}
+                <div className="text-center mb-8">
 
-                        <h2 className="mt-2 text-2xl sm:text-3xl md:text-4xl font-serif font-black text-[#a0101b]">
-                            Find Us at Gupt Upasana Mandir
-                        </h2>
+                    <h2 className="mt-2 text-2xl sm:text-3xl md:text-4xl font-serif font-black text-[#a0101b]">
+                        Find Us at Gupt Upasana Mandir
+                    </h2>
 
-                            <div className="mt-4 mb-4 w-20 h-[2px] mx-auto bg-[#a0101b] rounded-full" />
+                    <div className="mt-4 mb-4 w-20 h-[2px] mx-auto bg-[#a0101b] rounded-full" />
 
-                        <p className="text-sm sm:text-[15px] text-gray-600 max-w-2xl mx-auto leading-7">
-                            Visit Gupt Upasana Mandir and experience a sacred space
-                            of devotion, faith and divine blessings.
-                        </p>
+                    <p className="text-sm sm:text-[15px] text-gray-600 max-w-2xl mx-auto leading-7">
+                        Visit Gupt Upasana Mandir and experience a sacred space
+                        of devotion, faith and divine blessings.
+                    </p>
+                </div>
+
+                {/* Map + Location Details */}
+                <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 lg:gap-7">
+
+                    {/* Google Map */}
+                    <div className="lg:col-span-2 relative rounded-2xl overflow-hidden border border-[#a0101b]/20 shadow-lg h-[320px] sm:h-[400px] lg:h-[460px] bg-[#f5ede2]">
+
+                        <iframe
+                            title="Gupt Upasana Mandir Location"
+                            src="https://maps.google.com/maps?q=22.5918454,88.4040757&z=17&output=embed"
+                            width="100%"
+                            height="100%"
+                            style={{ border: 0 }}
+                            allowFullScreen
+                            loading="lazy"
+                            referrerPolicy="no-referrer-when-downgrade"
+                        />
+
                     </div>
 
-                    {/* Map + Location Details */}
-                    <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 lg:gap-7">
+                    {/* Location Information */}
+                    <div className="rounded-2xl bg-[#4a0a0d] text-white p-6 sm:p-8 flex flex-col justify-center shadow-lg relative overflow-hidden">
 
-                        {/* Google Map */}
-                        <div className="lg:col-span-2 relative rounded-2xl overflow-hidden border border-[#a0101b]/20 shadow-lg h-[320px] sm:h-[400px] lg:h-[460px] bg-[#f5ede2]">
+                        <div className="relative z-10">
 
-                            <iframe
-                                title="Gupt Upasana Mandir Location"
-                                src="https://maps.google.com/maps?q=22.5918454,88.4040757&z=17&output=embed"
-                                width="100%"
-                                height="100%"
-                                style={{ border: 0 }}
-                                allowFullScreen
-                                loading="lazy"
-                                referrerPolicy="no-referrer-when-downgrade"
-                            />
+                            <h3 className="text-2xl sm:text-3xl font-serif leading-10 tracking-wider text-[#e7c66b] mt-3 mb-5">
+                                Gupt Upasana
+                                <br />
+                                Mahakal-Mahakali Mandir
+                            </h3>
 
-                        </div>
-
-                        {/* Location Information */}
-                        <div className="rounded-2xl bg-[#4a0a0d] text-white p-6 sm:p-8 flex flex-col justify-center shadow-lg relative overflow-hidden">
-
-                            <div className="relative z-10">
-
-                                         <h3 className="text-2xl sm:text-3xl font-serif leading-10 tracking-wider text-[#e7c66b] mt-3 mb-5">
-                                    Gupt Upasana
-                                    <br />
-                                    Mahakal-Mahakali Mandir
-                                </h3>
-
-                                <div className="h-px bg-[#e7c66b]/30 mb-5" />
+                            <div className="h-px bg-[#e7c66b]/30 mb-5" />
 
 
-                                <div className="flex items-start gap-3 mb-6">
-                                    <MapPin size={19} className="text-[#e7c66b] shrink-0 mt-1" />
+                            <div className="flex items-start gap-3 mb-6">
+                                <MapPin size={19} className="text-[#e7c66b] shrink-0 mt-1" />
 
-                                    <p className="text-sm leading-7 text-white/85">
-                                        BC 160, Sector 1,
-                                        Salt Lake, Kolkata – 700064,
-                                        West Bengal, India.
-                                    </p>
-                                </div>
-
-                                <a
-                                    href="https://www.google.com/maps/place/Gupt+Upasana/@22.5918454,88.4040757,17z"
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    className="inline-flex items-center justify-center gap-2 w-full px-5 py-3.5 rounded-full bg-[#e7c66b] text-[#4a0a0d] font-bold text-sm hover:bg-[#f5d98b] transition-all duration-300 shadow-md"
-                                >
-                                    {/* <MapPin size={17} /> */}
-                                    Get Directions
-                                    <ArrowRight size={17} />
-                                </a>
-
-                                <p className="text-[11px] text-white/50 text-center mt-5">
-                                    We look forward to welcoming you.
+                                <p className="text-sm leading-7 text-white/85">
+                                    BC 160, Sector 1,
+                                    Salt Lake, Kolkata – 700064,
+                                    West Bengal, India.
                                 </p>
-
                             </div>
-                        </div>
 
+                            <a
+                                href="https://www.google.com/maps/place/Gupt+Upasana/@22.5918454,88.4040757,17z"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center justify-center gap-2 w-full px-5 py-3.5 rounded-full bg-[#e7c66b] text-[#4a0a0d] font-bold text-sm hover:bg-[#f5d98b] transition-all duration-300 shadow-md"
+                            >
+                                {/* <MapPin size={17} /> */}
+                                Get Directions
+                                <ArrowRight size={17} />
+                            </a>
+
+                            <p className="text-[11px] text-white/50 text-center mt-5">
+                                We look forward to welcoming you.
+                            </p>
+
+                        </div>
                     </div>
-                </section>
+
+                </div>
+            </section>
         </div>
     );
 };

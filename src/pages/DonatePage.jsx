@@ -499,79 +499,35 @@ const DonatePage = () => {
     return (
         <div className="bg-[#FAF6EE] min-h-screen text-gray-800">
             {/* ═══════════════════════════════════════════════════════════════
-                HERO BANNER — Royal Temple Sanctum Aesthetic
+                HERO BANNER
             ═══════════════════════════════════════════════════════════════ */}
-            <div className="relative bg-gradient-to-br from-[#1c0406] via-[#4a0a0d] to-[#1a0305] text-white overflow-hidden py-18 sm:py-24 border-b-4 border-[#e7c66b]">
-                {/* Background Sacred Om Watermark */}
-                <div className="absolute inset-0 flex items-center justify-end pr-10 sm:pr-24 opacity-4 pointer-events-none select-none">
-                    <span className="text-[20rem] sm:text-[28rem] font-black text-[#e7c66b] leading-none">
-                        ॐ
-                    </span>
+            <div className="relative bg-gradient-to-br from-[#1a0507] via-[#52090e] to-[#240306] text-white overflow-hidden">
+                {/* Sacred Om watermark */}
+                <div className="absolute inset-0 flex items-center justify-end pr-10 sm:pr-24 opacity-[0.04] pointer-events-none select-none">
+                    <span className="text-[18rem] sm:text-[26rem] font-black text-[#FFD700] leading-none">ॐ</span>
                 </div>
 
-                {/* Ambient Golden Auras */}
-                <div className="absolute top-0 left-1/4 w-96 h-96 bg-[#e7c66b]/10 rounded-full blur-3xl pointer-events-none" />
+                {/* Ambient glows */}
+                <div className="absolute top-0 left-1/4 w-96 h-96 bg-[#e7c66b]/8 rounded-full blur-3xl pointer-events-none" />
                 <div className="absolute bottom-0 right-1/4 w-80 h-80 bg-[#e7c66b]/8 rounded-full blur-3xl pointer-events-none" />
 
-                <div className="relative z-10 max-w-5xl mx-auto px-6 text-center">
-                    {/* Top Devotee Status Pill */}
-                    {/* <div className="flex justify-center mb-6">
-                        {isLoggedIn ? (
-                            <div className="inline-flex items-center gap-3 bg-white/10 backdrop-blur-md border border-[#e7c66b]/40 rounded-full px-4 py-1.5 shadow-md">
-                                <span className="text-xs text-[#e7c66b] font-bold">
-                                    🙏 Pranam, {user?.name}
-                                </span>
-                                <span className="text-white/40">•</span>
-                                <button
-                                    onClick={() => {
-                                        logout();
-                                        navigate("/donate");
-                                    }}
-                                    className="text-white/60 hover:text-white text-xs underline transition-colors"
-                                >
-                                    Sign Out
-                                </button>
-                            </div>
-                        ) : (
-                            <div className="inline-flex items-center gap-2 bg-[#e7c66b]/15 backdrop-blur-md border border-[#e7c66b]/40 rounded-full px-4 py-1.5 shadow-md">
-                                <span className="w-2 h-2 rounded-full bg-[#e7c66b] animate-pulse" />
-                                <span className="text-[#e7c66b] text-xs uppercase tracking-[0.25em] font-bold">
-                                    Gupt Upasana Sacred Seva
-                                </span>
-                            </div>
-                        )}
-                    </div> */}
+                <div className="relative z-10 max-w-5xl mx-auto px-6 pt-14 pb-14 text-center">
+                    {/* Badge */}
+                    <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-[#e7c652]/30 bg-[#e7c652]/10 text-[#e7c652] text-xs font-bold tracking-widest uppercase backdrop-blur-sm mb-5">
+                        <span>🪷</span> Sacred Seva & Devotional Offering
+                    </span>
 
-                    {/* Headline */}
-                    <h1 className="text-4xl sm:text-5xl md:text-6xl font-black text-[#e7c66b] font-serif leading-tight drop-shadow-[0_4px_25px_rgba(0,0,0,0.9)] mb-4">
+                    <h1 className="text-3xl sm:text-4xl md:text-5xl font-black text-[#e7c66b] font-serif leading-tight mb-4">
                         Offer Your Sacred Seva
                     </h1>
 
-                    {/* Sacred Subtext */}
-                    <p className="text-white/80 text-base sm:text-lg max-w-2xl mx-auto leading-relaxed font-light mb-8">
-                        Your holy contribution directly sustains daily nitya pujas, consecrated
-                        bhog, annadanam, and the timeless tantric upasana of Maa Mahakali, Mahakal
-                        Bhairav, and Maa Baglamukhi.
+                    <p className="text-white/80 text-sm sm:text-base max-w-2xl mx-auto leading-relaxed">
+                        Your holy contribution sustains daily nitya pujas, consecrated bhog, annadanam,
+                        and the timeless upasana of Maa Mahakali, Mahakal Bhairav, and Maa Baglamukhi.
                     </p>
-
-                    {/* Mission Focus Chips */}
-                    {/* <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-4 text-xs sm:text-sm">
-                        {[
-                            { icon: "🛕", label: "Mandir Upkeep & Sanctum Care" },
-                            { icon: "🪔", label: "Nitya Puja & Consecrated Bhog" },
-                            { icon: "🍲", label: "Annadanam for Sadhaks" },
-                            { icon: "🔥", label: "Vedic Hawan & Anushthan" },
-                        ].map((item) => (
-                            <div
-                                key={item.label}
-                                className="flex items-center gap-2 bg-white/5 backdrop-blur-md border border-[#e7c66b]/25 rounded-full px-4 py-2 text-white/90 shadow-sm"
-                            >
-                                <span>{item.icon}</span>
-                                <span className="font-medium text-[#e7c66b]">{item.label}</span>
-                            </div>
-                        ))}
-                    </div> */}
                 </div>
+
+                {/* Closing div — straight bottom edge */}
             </div>
 
             {/* ═══════════════════════════════════════════════════════════════

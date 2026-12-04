@@ -1,4 +1,4 @@
-export const BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:8080";
+export const BASE_URL = import.meta.env.VITE_API_URL || "";
 
 export const authUrl = {
     login: `${BASE_URL}/api/auth/login`,
@@ -53,6 +53,13 @@ export const serviceUrl = {
     create: `${BASE_URL}/api/services`,
     update: (id) => `${BASE_URL}/api/services/${id}`,
     delete: (id) => `${BASE_URL}/api/services/${id}`,
+};
+
+export const serviceCategoryUrl = {
+    list:   `${BASE_URL}/api/service-categories`,
+    create: `${BASE_URL}/api/service-categories`,
+    update: (id) => `${BASE_URL}/api/service-categories/${id}`,
+    delete: (id) => `${BASE_URL}/api/service-categories/${id}`,
 };
 
 export const serviceBookingUrl = {

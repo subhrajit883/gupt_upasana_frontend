@@ -3,6 +3,8 @@ import toast from "react-hot-toast";
 import {
     IndianRupee,
     Package,
+    Sparkles,
+    Layers,
     Tags,
     Bell,
     LogOut,
@@ -12,52 +14,16 @@ import {
 } from "lucide-react";
 
 const TOKEN_KEY = "admin_gupt";
-const PujaKalashIcon = ({ size = 20, className = "" }) => {
-    return (
-        <svg
-            width={size}
-            height={size}
-            viewBox="0 0 64 64"
-            fill="none"
-            xmlns="http://www.w3.org/2000/svg"
-            className={className}
-        >
-            <g
-                stroke="currentColor"
-                strokeWidth="2.5"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-            >
-                {/* Coconut */}
-                <path d="M24 10 Q32 3 40 10 L38 20 H26 Z" />
-
-                {/* Kalash Leaves */}
-                <path d="M26 19 Q16 8 13 15 Q17 24 27 24" />
-                <path d="M38 19 Q48 8 51 15 Q47 24 37 24" />
-
-                {/* Kalash Body */}
-                <path d="M26 21 Q19 30 20 40 Q21 52 32 55 Q43 52 44 40 Q45 30 38 21 Z" />
-
-                {/* Decorative Bands */}
-                <path d="M22 31 Q32 36 42 31" />
-                <path d="M20 44 Q32 50 44 44" />
-
-                {/* Base */}
-                <path d="M25 55 H39" />
-            </g>
-        </svg>
-    );
-};
 
 const navItems = [
     { label: "Donation", to: "/admin/donations", icon: IndianRupee },
     { label: "Donation Package", to: "/admin/donation-packages", icon: Package },
-    { label: "Services", to: "/admin/services", icon: PujaKalashIcon },
-    { label: "Service Subcategories", to: "/admin/service-sub-categories", icon: Tags },
+    { label: "Services", to: "/admin/services", icon: Sparkles },
+    { label: "Service Categories", to: "/admin/service-categories", icon: Layers },
+    { label: "Subcategories", to: "/admin/service-sub-categories", icon: Tags },
     { label: "Puja Updates", to: "/admin/puja-updates", icon: Bell },
     { label: "All Users", to: "/admin/all-users", icon: User },
 ];
-
 
 
 const AdminSidebar = ({ open, onClose, onOpen }) => {
@@ -134,8 +100,8 @@ const AdminSidebar = ({ open, onClose, onOpen }) => {
                     </Link>
                 </div>
 
-                {/* Navigation - Non Scrollable */}
-                <nav className="flex-1 overflow-hidden px-3 py-5">
+                {/* Navigation */}
+                <nav className="flex-1 overflow-y-auto px-3 py-5">
                     <p className="px-4 pb-2 text-[10px] font-semibold uppercase tracking-widest text-[#e7c66b]/40">
                         Manage
                     </p>

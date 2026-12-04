@@ -3,21 +3,16 @@ import { useNavigate } from "react-router-dom";
 import axios from "axios";
 import toast from "react-hot-toast";
 import { CheckCircle2, Pencil, Plus, RefreshCw, Tags, Trash2, X } from "lucide-react";
-import { serviceUrl } from "../config/config";
+import { serviceCategoryUrl, serviceUrl } from "../config/config";
 import { handleAdminAuthError } from "./adminAuthGuard";
 
 const TOKEN_KEY = "admin_gupt";
-const categories = [
-    { value: "regular_puja", label: "Regular Puja" },
-    { value: "havan", label: "Havan / Yagya" },
-    { value: "seva", label: "Seva" },
-    { value: "special_puja", label: "Special / Festival Puja" },
-];
 const fieldClass = "w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm text-gray-800 outline-none focus:border-[#e7c66b] focus:ring-2 focus:ring-[#e7c66b]/20";
 
 const AdminSubCategory = () => {
     const navigate = useNavigate();
     const [subCategories, setSubCategories] = useState([]);
+    const [categories, setCategories] = useState([]);          // ← fetched from API
     const [loading, setLoading] = useState(true);
     const [saving, setSaving] = useState(false);
     const [deletingId, setDeletingId] = useState("");
@@ -25,7 +20,7 @@ const AdminSubCategory = () => {
     const [formError, setFormError] = useState("");
     const [editing, setEditing] = useState(null);
     const [name, setName] = useState("");
-    const [serviceCategory, setServiceCategory] = useState("regular_puja");
+    const [serviceCategory, setServiceCategory] = useState("");
 
     const fetchSubCategories = useCallback(async () => {
         const token = localStorage.getItem(TOKEN_KEY);
@@ -36,13 +31,27 @@ const AdminSubCategory = () => {
         return response.data.serviceSubCategories || [];
     }, []);
 
+    const fetchCategories = useCallback(async () => {
+        const token = localStorage.getItem(TOKEN_KEY);
+        const response = await axios.get(serviceCategoryUrl.list, {
+            headers: token ? { Authorization: `Bearer ${token}` } : {},
+        });
+        if (!response.data?.success) throw new Error("Unable to fetch service categories.");
+        return response.data.serviceCategories || [];
+    }, []);
+
     useEffect(() => {
         let cancelled = false;
-        const loadSubCategories = async () => {
+        const loadData = async () => {
             try {
-                const items = await fetchSubCategories();
+                const [subItems, catItems] = await Promise.all([
+                    fetchSubCategories(),
+                    fetchCategories(),
+                ]);
                 if (!cancelled) {
-                    setSubCategories(items);
+                    setSubCategories(subItems);
+                    setCategories(catItems);
+                    setServiceCategory((prev) => prev || catItems[0]?.name || "");
                     setError("");
                 }
             } catch (err) {
@@ -52,14 +61,14 @@ const AdminSubCategory = () => {
                 if (!cancelled) setLoading(false);
             }
         };
-        loadSubCategories();
+        loadData();
         return () => { cancelled = true; };
-    }, [fetchSubCategories, navigate]);
+    }, [fetchSubCategories, fetchCategories, navigate]);
 
     const resetForm = () => {
         setEditing(null);
         setName("");
-        setServiceCategory("regular_puja");
+        setServiceCategory(categories[0]?.name || "");
         setFormError("");
     };
 
@@ -72,6 +81,10 @@ const AdminSubCategory = () => {
 
     const handleSubmit = async (event) => {
         event.preventDefault();
+        if (!serviceCategory) {
+            setFormError("Please select a service category.");
+            return;
+        }
         if (!name.trim()) {
             setFormError("Subcategory name is required.");
             return;
@@ -132,7 +145,13 @@ const AdminSubCategory = () => {
         setLoading(true);
         setError("");
         try {
-            setSubCategories(await fetchSubCategories());
+            const [subItems, catItems] = await Promise.all([
+                fetchSubCategories(),
+                fetchCategories(),
+            ]);
+            setSubCategories(subItems);
+            setCategories(catItems);
+            setServiceCategory((prev) => prev || catItems[0]?.name || "");
         } catch (err) {
             if (!handleAdminAuthError(err, navigate)) {
                 setError(err.response?.data?.message || err.message || "Unable to fetch service subcategories.");
@@ -174,7 +193,7 @@ const AdminSubCategory = () => {
                                 <article key={item._id} className="flex flex-col gap-3 rounded-xl border border-[#f0ece4] p-4 sm:flex-row sm:items-center">
                                     <div className="min-w-0 flex-1">
                                         <h3 className="font-semibold text-[#4a0a0d]">{item.name}</h3>
-                                        <p className="mt-1 text-xs font-medium text-[#98701b]">{categories.find((category) => category.value === item.serviceCategory)?.label || item.serviceCategory}</p>
+                                        <p className="mt-1 text-xs font-medium text-[#98701b]">{categories.find((c) => c.name === item.serviceCategory)?.name || item.serviceCategory}</p>
                                     </div>
                                     <div className="flex gap-2">
                                         <button type="button" onClick={() => startEdit(item)} className="inline-flex items-center gap-1.5 rounded-lg bg-[#fbf2d9] px-3 py-2 text-xs font-semibold text-[#4a0a0d]"><Pencil size={14} /> Edit</button>
@@ -194,7 +213,13 @@ const AdminSubCategory = () => {
                     <label className="block text-xs font-semibold text-gray-600">
                         Service category *
                         <select required value={serviceCategory} onChange={(event) => setServiceCategory(event.target.value)} className={`${fieldClass} mt-2`}>
-                            {categories.map((category) => <option key={category.value} value={category.value}>{category.label}</option>)}
+                            <option value="">Select category</option>
+                            {categories.map((cat) => (
+                                <option key={cat._id} value={cat.name}>{cat.name}</option>
+                            ))}
+                            {editing && serviceCategory && !categories.some((cat) => cat.name === serviceCategory) && (
+                                <option value={serviceCategory}>{serviceCategory}</option>
+                            )}
                         </select>
                     </label>
                     <label className="block text-xs font-semibold text-gray-600">

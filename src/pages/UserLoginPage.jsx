@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate, useLocation } from "react-router-dom";
+import { useNavigate, useLocation, Link } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import toast from "react-hot-toast";
 
@@ -52,6 +52,14 @@ const LoginForm = ({ onSuccess }) => {
                     required
                     className="w-full px-4 py-3 border-2 border-gray-200 focus:border-[#8B0000] rounded-xl text-gray-800 outline-none transition-colors text-sm"
                 />
+            </div>
+            <div className="text-right -mt-2">
+                <Link
+                    to="/forgot-password"
+                    className="text-xs font-semibold text-[#8B0000] hover:text-[#6b0000] hover:underline transition-colors"
+                >
+                    Forgot Password?
+                </Link>
             </div>
             {err && <p className="text-red-500 text-sm bg-red-50 border border-red-200 rounded-lg px-4 py-2">{err}</p>}
             <button
