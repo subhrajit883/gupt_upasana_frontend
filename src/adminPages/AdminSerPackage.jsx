@@ -328,7 +328,11 @@ const AdminServicePage = () => {
             serviceRules: item.serviceRules?.length ? [...item.serviceRules] : [""],
         });
         clearSelectedImages();
-        setExistingImages(getServiceImages(item));
+        // Keep the complete image objects so the backend can identify removed
+        // Cloudinary assets by publicId when the service is updated.
+        setExistingImages(
+            (item.serviceImg || []).filter((image) => image?.url)
+        );
         setFormError("");
         setModalOpen(true);
     };
@@ -338,7 +342,7 @@ const AdminServicePage = () => {
         event.target.value = "";
         if (!selected.length) return;
 
-        if (imageFiles.length + selected.length > MAX_IMG_COUNT) {
+        if (existingImages.length + imageFiles.length + selected.length > MAX_IMG_COUNT) {
             setImageError(`A maximum of ${MAX_IMG_COUNT} service images are allowed.`);
             return;
         }
@@ -366,6 +370,11 @@ const AdminServicePage = () => {
         if (targetUrl?.startsWith("blob:")) URL.revokeObjectURL(targetUrl);
         setImageFiles((prev) => prev.filter((_, i) => i !== index));
         setImagePreviews((prev) => prev.filter((_, i) => i !== index));
+        setImageError("");
+    };
+
+    const removeExistingImage = (index) => {
+        setExistingImages((prev) => prev.filter((_, i) => i !== index));
         setImageError("");
     };
 
@@ -442,6 +451,14 @@ const AdminServicePage = () => {
             }))));
         payload.append("serviceBenefits", JSON.stringify(form.serviceBenefits.map((item) => item.trim()).filter(Boolean)));
         payload.append("serviceRules", JSON.stringify(form.serviceRules.map((item) => item.trim()).filter(Boolean)));
+        // Send the existing images that the admin has chosen to retain.
+        // The backend compares this list with the previous images and deletes
+        // removed Cloudinary assets using their publicId values.
+        if (editing) {
+            payload.append("serviceImg", JSON.stringify(existingImages));
+        }
+
+        // Upload any newly selected images.
         imageFiles.forEach((file) => {
             payload.append("serviceImg", file);
         });
@@ -768,7 +785,7 @@ const AdminServicePage = () => {
                                         <span className="text-xs text-gray-400">(up to {MAX_IMG_COUNT} images, max 200KB each)</span>
                                     </div>
                                     <span className="rounded-full bg-[#fbf2d9] px-2.5 py-0.5 text-xs font-semibold text-[#98701b]">
-                                        {imagePreviews.length > 0 ? `${imagePreviews.length}/${MAX_IMG_COUNT} selected` : `${existingImages.length}/${MAX_IMG_COUNT} saved`}
+                                        {existingImages.length + imageFiles.length}/{MAX_IMG_COUNT} images
                                     </span>
                                 </div>
 
@@ -784,12 +801,12 @@ const AdminServicePage = () => {
                                         />
                                         <button
                                             type="button"
-                                            disabled={imageFiles.length >= MAX_IMG_COUNT}
+                                            disabled={existingImages.length + imageFiles.length >= MAX_IMG_COUNT}
                                             onClick={() => fileInputRef.current?.click()}
                                             className="inline-flex w-fit items-center gap-2 rounded-xl bg-[#4a0a0d] px-4 py-2.5 text-sm font-semibold text-[#e7c66b] disabled:opacity-50"
                                         >
                                             <Upload size={15} />
-                                            {imagePreviews.length > 0 ? "Add more images" : existingImages.length > 0 ? "Upload replacement images" : "Upload images"}
+                                            {existingImages.length + imageFiles.length > 0 ? "Add more images" : "Upload images"}
                                         </button>
                                         {imagePreviews.length > 0 && (
                                             <button
@@ -802,27 +819,47 @@ const AdminServicePage = () => {
                                         )}
                                     </div>
 
-                                    {imagePreviews.length > 0 ? (
+                                    {existingImages.length > 0 || imagePreviews.length > 0 ? (
                                         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-5">
-                                            {imagePreviews.map((url, idx) => (
-                                                <div key={`${url}-${idx}`} className="group relative aspect-square overflow-hidden rounded-xl border border-[#e0d9c8] bg-white">
-                                                    <img src={url} alt={`Selected preview ${idx + 1}`} className="h-full w-full object-cover" />
+                                            {existingImages.map((image, idx) => (
+                                                <div
+                                                    key={image.publicId || image.url || `existing-${idx}`}
+                                                    className="group relative aspect-square overflow-hidden rounded-xl border border-[#e0d9c8] bg-white"
+                                                >
+                                                    <img
+                                                        src={image.url}
+                                                        alt={`Saved service image ${idx + 1}`}
+                                                        className="h-full w-full object-cover"
+                                                    />
                                                     <button
                                                         type="button"
-                                                        onClick={() => removeNewImage(idx)}
-                                                        aria-label={`Remove image ${idx + 1}`}
-                                                        className="absolute top-1.5 right-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-black/70 text-white hover:bg-red-600"
+                                                        onClick={() => removeExistingImage(idx)}
+                                                        aria-label={`Remove saved image ${idx + 1}`}
+                                                        className="absolute right-1.5 top-1.5 flex h-7 w-7 items-center justify-center rounded-full bg-black/70 text-white transition hover:bg-red-600"
                                                     >
-                                                        <X size={13} />
+                                                        <X size={14} />
                                                     </button>
                                                 </div>
                                             ))}
-                                        </div>
-                                    ) : existingImages.length > 0 ? (
-                                        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-5">
-                                            {existingImages.map((url, idx) => (
-                                                <div key={`${url}-${idx}`} className="aspect-square overflow-hidden rounded-xl border border-[#e0d9c8] bg-white">
-                                                    <img src={url} alt={`Saved service image ${idx + 1}`} className="h-full w-full object-cover" />
+
+                                            {imagePreviews.map((url, idx) => (
+                                                <div
+                                                    key={`${url}-${idx}`}
+                                                    className="group relative aspect-square overflow-hidden rounded-xl border border-[#e0d9c8] bg-white"
+                                                >
+                                                    <img
+                                                        src={url}
+                                                        alt={`New image preview ${idx + 1}`}
+                                                        className="h-full w-full object-cover"
+                                                    />
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => removeNewImage(idx)}
+                                                        aria-label={`Remove new image ${idx + 1}`}
+                                                        className="absolute right-1.5 top-1.5 flex h-7 w-7 items-center justify-center rounded-full bg-black/70 text-white transition hover:bg-red-600"
+                                                    >
+                                                        <X size={14} />
+                                                    </button>
                                                 </div>
                                             ))}
                                         </div>

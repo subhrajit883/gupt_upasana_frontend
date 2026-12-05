@@ -32,6 +32,7 @@ import AdminSubCategory from "../adminPages/AdminSubCategory";
 import AdminVisitReq from "../adminPages/AdminVisitReq.jsx";
 import PujaPage from "../pages/PujaPage.jsx";
 import AdminSerBooking from "../adminPages/AdminSerBooking.jsx";
+import AdminReview from "../adminPages/AdminReview.jsx";
 import ServiceDetailsPage from "../pages/ServiceDetailsPage.jsx";
 
 // Redirect admin based on token
@@ -139,6 +140,10 @@ const AppRoute = () => {
                     <Route
                         path="/admin/all-users"
                         element={<AdminAllUsers />}
+                    />
+                    <Route
+                        path="/admin/reviews"
+                        element={<AdminReview />}
                     />
                 </Route>
 

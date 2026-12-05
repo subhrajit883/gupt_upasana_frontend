@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useState } from "react";
-import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { Link, useParams } from "react-router-dom";
 import axios from "axios";
 import toast from "react-hot-toast";
 import {
@@ -12,18 +12,17 @@ import {
     CircleAlert,
     ImagePlus,
     LockKeyhole,
-    MapPin,
     MessageSquareHeart,
     Plus,
     RefreshCw,
+    Send,
     ShieldCheck,
     Sparkles,
     Star,
-    ThumbsUp,
     Trash2,
 } from "lucide-react";
 
-import { serviceBookingUrl, serviceUrl } from "../config/config";
+import { reviewUrl, serviceBookingUrl, serviceUrl } from "../config/config";
 import { useAuth } from "../context/AuthContext";
 import { useRazorpay } from "../hooks/useRazorpay";
 import fallbackImg from "../assets/fallback.jpeg";
@@ -32,9 +31,19 @@ import mahaSevaImg from "../assets/special_puja/maha_seva.jpg";
 import bhagtiSevaImg from "../assets/special_puja/bhagti_seva.jpg";
 import sankalpaSevaImg from "../assets/special_puja/sankalpa_seva.jpg";
 import vishesSevaImg from "../assets/special_puja/vishes_seva.jpg";
+import pashuAnnaSevaImg from "../assets/pashu_seva/Anna_seva.png";
+import pashuKarunaSevaImg from "../assets/pashu_seva/karuna_seva.png";
+import pashuRakshaSevaImg from "../assets/pashu_seva/raksha_seva.png";
+import pashuAarogyaSevaImg from "../assets/pashu_seva/aarogya_seva.jpeg";
 import { isEmptyRichHtml, normalizeRichHtml } from "../utils/richText";
 import { getServiceImages } from "../utils/serviceImages";
-import { getReviewsForService, getReviewStats } from "../data/sevaOfferingReviews";
+
+const pashuSevaImages = [
+    pashuAnnaSevaImg,
+    pashuKarunaSevaImg,
+    pashuRakshaSevaImg,
+    pashuAarogyaSevaImg,
+];
 
 const getSpecialPujaOptionImage = (name = "") => {
     const normalized = String(name).toLowerCase().replace(/[^a-z0-9]/g, "");
@@ -54,18 +63,64 @@ const getSpecialPujaOptionImage = (name = "") => {
     return null;
 };
 
+const getOptionImage = ({ option, index = 0, serviceName = "" }) => {
+    const subName = option?.serviceSubCategory?.name || "";
+    const fallbackName = option?.label || "";
+    const isPashuSeva = String(serviceName).trim().toLowerCase() === "pashu seva";
+
+    if (isPashuSeva) {
+        const normalizedSub = subName.toLowerCase().replace(/[^a-z0-9]/g, "");
+        if (normalizedSub.includes("anna")) return pashuAnnaSevaImg;
+        if (normalizedSub.includes("karuna")) return pashuKarunaSevaImg;
+        if (normalizedSub.includes("raksha")) return pashuRakshaSevaImg;
+        if (normalizedSub.includes("aarogya") || normalizedSub.includes("arogya")) return pashuAarogyaSevaImg;
+        return pashuSevaImages[index % pashuSevaImages.length];
+    }
+
+    return getSpecialPujaOptionImage(subName || fallbackName);
+};
+
+const formatDate = (d) =>
+    d
+        ? new Date(d).toLocaleDateString("en-IN", {
+            day: "2-digit",
+            month: "short",
+            year: "numeric",
+        })
+        : "";
+
+const getReviewStats = (reviews = []) => {
+    if (!reviews.length) {
+        return {
+            averageRating: "5.0",
+            totalReviews: 0,
+            distribution: [5, 4, 3, 2, 1].map((stars) => ({ stars, count: 0, percentage: 0 })),
+        };
+    }
+
+    const total = reviews.length;
+    const sum = reviews.reduce((acc, r) => acc + (Number(r.rating) || 5), 0);
+    const averageRating = (sum / total).toFixed(1);
+    const distribution = [5, 4, 3, 2, 1].map((stars) => {
+        const count = reviews.filter((r) => Math.round(r.rating) === stars).length;
+        return {
+            stars,
+            count,
+            percentage: Math.round((count / total) * 100),
+        };
+    });
+
+    return { averageRating, totalReviews: total, distribution };
+};
+
 const MAX_IMG_BYTES = 200 * 1024;
 const MAX_PEOPLE_PER_BOOKING = 10;
 
 const devoteeAvatars = [
     { initials: "AC", bg: "bg-amber-700", text: "text-amber-50" },
     { initials: "SS", bg: "bg-[#6b0d12]", text: "text-[#f4dc86]" },
-    { initials: "VG", bg: "bg-emerald-700", text: "text-emerald-50" },
-    { initials: "NM", bg: "bg-rose-700", text: "text-rose-50" },
-    { initials: "RI", bg: "bg-indigo-700", text: "text-indigo-50" },
-    { initials: "PB", bg: "bg-orange-700", text: "text-orange-50" },
-    { initials: "DR", bg: "bg-teal-700", text: "text-teal-50" },
-    { initials: "KS", bg: "bg-purple-700", text: "text-purple-50" },
+    { initials: "VG", bg: "bg-emerald-700", text: "text-emerald-50" }
+
 ];
 
 const fieldClass =
@@ -109,9 +164,7 @@ const StarRow = ({ rating = 5, size = 14 }) => (
 
 /* ─── Keyed detail + booking + reviews body ─── */
 const ServiceDetailsContent = ({ selectedPackage, siblingPackages }) => {
-    const navigate = useNavigate();
-    const location = useLocation();
-    const { isLoggedIn, user, authHeader } = useAuth();
+    const { user, authHeader } = useAuth();
     const { openCheckout } = useRazorpay();
 
     const images = useMemo(() => {
@@ -120,17 +173,16 @@ const ServiceDetailsContent = ({ selectedPackage, siblingPackages }) => {
     }, [selectedPackage]);
 
     const [activeImageIndex, setActiveImageIndex] = useState(0);
-    const [carouselPaused, setCarouselPaused] = useState(false);
     const [selectedOptionPreview, setSelectedOptionPreview] = useState(null);
 
-    // Automatic image carousel
+    // Automatic image carousel (never pauses on hover)
     useEffect(() => {
-        if (images.length <= 1 || carouselPaused || selectedOptionPreview) return undefined;
+        if (images.length <= 1 || selectedOptionPreview) return undefined;
         const timer = setInterval(() => {
             setActiveImageIndex((prev) => (prev + 1) % images.length);
         }, 3500);
         return () => clearInterval(timer);
-    }, [images.length, carouselPaused, selectedOptionPreview]);
+    }, [images.length, selectedOptionPreview]);
 
     // Booking form state
     const [selectedSubCategoryId, setSelectedSubCategoryId] = useState(
@@ -154,13 +206,81 @@ const ServiceDetailsContent = ({ selectedPackage, siblingPackages }) => {
     const [paying, setPaying] = useState(false);
     const [completedBooking, setCompletedBooking] = useState(null);
 
-    // Reviews state (dummy data + interactive helpful toggle)
-    const reviews = useMemo(() => getReviewsForService(selectedPackage), [selectedPackage]);
-    const reviewStats = useMemo(() => getReviewStats(reviews), [reviews]);
-    const [helpfulIds, setHelpfulIds] = useState({});
+    // Reviews state (live API from reviewUrl.create)
+    const [reviews, setReviews] = useState([]);
+    const [reviewsLoading, setReviewsLoading] = useState(true);
+    const [reviewsError, setReviewsError] = useState("");
+    const [reviewName, setReviewName] = useState(() => user?.name || "");
+    const [reviewRating, setReviewRating] = useState(5);
+    const [reviewComment, setReviewComment] = useState("");
+    const [reviewSubmitting, setReviewSubmitting] = useState(false);
+    const [reviewFormError, setReviewFormError] = useState("");
 
-    const toggleHelpful = (reviewId) => {
-        setHelpfulIds((prev) => ({ ...prev, [reviewId]: !prev[reviewId] }));
+    const fetchReviews = useCallback(async () => {
+        try {
+            const res = await axios.get(reviewUrl.create);
+            if (!res.data?.success) throw new Error("Unable to fetch reviews.");
+            setReviews(res.data.reviews || []);
+            setReviewsError("");
+        } catch (err) {
+            setReviewsError(err.response?.data?.message || err.message || "Unable to load reviews.");
+        } finally {
+            setReviewsLoading(false);
+        }
+    }, []);
+
+    useEffect(() => {
+        let cancelled = false;
+        axios
+            .get(reviewUrl.create)
+            .then((res) => {
+                if (cancelled) return;
+                if (!res.data?.success) throw new Error("Unable to fetch reviews.");
+                setReviews(res.data.reviews || []);
+                setReviewsError("");
+            })
+            .catch((err) => {
+                if (!cancelled) {
+                    setReviewsError(err.response?.data?.message || err.message || "Unable to load reviews.");
+                }
+            })
+            .finally(() => {
+                if (!cancelled) setReviewsLoading(false);
+            });
+        return () => { cancelled = true; };
+    }, []);
+
+    const reviewStats = useMemo(() => getReviewStats(reviews), [reviews]);
+
+    const handleReviewSubmit = async (e) => {
+        e.preventDefault();
+        if (!reviewName.trim()) {
+            setReviewFormError("Please enter your name.");
+            return;
+        }
+        if (!reviewComment.trim()) {
+            setReviewFormError("Please share your experience in the comment box.");
+            return;
+        }
+
+        setReviewSubmitting(true);
+        setReviewFormError("");
+        try {
+            const res = await axios.post(reviewUrl.create, {
+                name: reviewName.trim(),
+                comment: reviewComment.trim(),
+                rating: Number(reviewRating),
+            });
+            if (!res.data?.success) throw new Error(res.data?.message || "Could not submit review.");
+            toast.success("🙏 Thank you for sharing your review!");
+            setReviewComment("");
+            setReviewRating(5);
+            await fetchReviews();
+        } catch (err) {
+            setReviewFormError(err.response?.data?.message || err.message || "Unable to submit review.");
+        } finally {
+            setReviewSubmitting(false);
+        }
     };
 
     const availableSubCategories = useMemo(() => {
@@ -184,30 +304,48 @@ const ServiceDetailsContent = ({ selectedPackage, siblingPackages }) => {
         availableAmounts.find((o) => o._id === selectedAmountId) ||
         selectedPackage?.serviceAmounts?.find((o) => o._id === selectedAmountId);
 
+    const selectedAmountIndex = useMemo(() => {
+        const list = selectedPackage?.serviceAmounts || [];
+        const idx = list.findIndex((o) => o._id === selectedAmountId);
+        return idx >= 0 ? idx : 0;
+    }, [selectedPackage, selectedAmountId]);
+
     const selectedOptionName =
         selectedAmount?.serviceSubCategory?.name ||
         selectedAmount?.label ||
         selectedPackage?.serviceName ||
         "Seva Offering";
-    const selectedOptionImage = getSpecialPujaOptionImage(
-        selectedAmount?.serviceSubCategory?.name || selectedAmount?.label || "",
-    );
+    const selectedOptionImage = getOptionImage({
+        option: selectedAmount,
+        index: selectedAmountIndex,
+        serviceName: selectedPackage?.serviceName,
+    });
 
     const chooseSubCategory = (subId) => {
         setSelectedSubCategoryId(subId);
-        const first = selectedPackage?.serviceAmounts?.find((o) => getSubCategoryId(o) === subId);
+        const list = selectedPackage?.serviceAmounts || [];
+        const firstIdx = list.findIndex((o) => getSubCategoryId(o) === subId);
+        const first = firstIdx >= 0 ? list[firstIdx] : null;
         setSelectedAmountId(first?._id || "");
         const matchedTitle = first?.serviceSubCategory?.name || first?.label || "";
-        const matchedImg = getSpecialPujaOptionImage(matchedTitle);
+        const matchedImg = getOptionImage({
+            option: first,
+            index: firstIdx >= 0 ? firstIdx : 0,
+            serviceName: selectedPackage?.serviceName,
+        });
         setSelectedOptionPreview(matchedImg ? { src: matchedImg, label: matchedTitle } : null);
     };
 
-    const selectOptionCard = (option) => {
+    const selectOptionCard = (option, idx = 0) => {
         const subId = getSubCategoryId(option);
         if (subId) setSelectedSubCategoryId(subId);
         setSelectedAmountId(option._id);
         const matchedTitle = option.serviceSubCategory?.name || option.label || selectedPackage?.serviceName || "";
-        const matchedImg = getSpecialPujaOptionImage(matchedTitle);
+        const matchedImg = getOptionImage({
+            option,
+            index: idx,
+            serviceName: selectedPackage?.serviceName,
+        });
         setSelectedOptionPreview(matchedImg ? { src: matchedImg, label: matchedTitle } : null);
     };
 
@@ -243,11 +381,6 @@ const ServiceDetailsContent = ({ selectedPackage, siblingPackages }) => {
 
     const handleBooking = async (e) => {
         e.preventDefault();
-        if (!isLoggedIn) {
-            toast("Please sign in to complete your Seva Offering booking.");
-            navigate("/auth", { state: { from: `${location.pathname}${location.search}` } });
-            return;
-        }
         const err = validateForm();
         if (err) { setFormError(err); return; }
 
@@ -422,17 +555,13 @@ const ServiceDetailsContent = ({ selectedPackage, siblingPackages }) => {
                     {/* ── LEFT COLUMN: Multi-image Gallery + Description + Benefits ── */}
                     <section className="space-y-6">
                         {/* Auto Image Carousel Gallery */}
-                        <div
-                            className="space-y-3"
-                            onMouseEnter={() => setCarouselPaused(true)}
-                            onMouseLeave={() => setCarouselPaused(false)}
-                        >
+                        <div className="space-y-3">
                             <div className="relative overflow-hidden rounded-3xl border border-[#e7c66b]/40 bg-[#f5ede2] shadow-md">
                                 <img
                                     src={selectedOptionPreview?.src || images[activeImageIndex] || fallbackImg}
                                     alt={selectedOptionPreview?.label || `${selectedPackage?.serviceName} ${activeImageIndex + 1}`}
                                     onError={(e) => { e.currentTarget.src = fallbackImg; }}
-                                    className="h-72 w-full object-cover sm:h-96 lg:h-[420px] transition duration-500"
+                                    className="h-96 w-full object-cover sm:h-96 lg:h-[620px] transition duration-500"
                                 />
 
                                 {selectedOptionPreview && (
@@ -550,12 +679,14 @@ const ServiceDetailsContent = ({ selectedPackage, siblingPackages }) => {
                                         <span>{reviewStats.averageRating}</span>
                                         <Star size={14} className="fill-[#f59e0b] text-[#f59e0b]" />
                                         <span className="font-normal text-gray-300">|</span>
-                                        <span className="text-xs font-semibold text-gray-600">1k+</span>
+                                        <span className="text-xs font-semibold text-gray-600">
+                                            {reviews.length > 0 ? reviews.length : "1k+"}
+                                        </span>
                                     </div>
                                 </div>
 
                                 <p className="mt-2.5 text-xs sm:text-sm font-medium text-gray-700">
-                                    <span className="font-extrabold text-[#c25e00]">10,00,000+ Devotees</span>{" "}
+                                    <span className="font-extrabold text-[#c25e00]">1000+ Devotees</span>{" "}
                                     have offered pujas through{" "}
                                     <span className="font-semibold text-[#4a0a0d]">Gupt Upasana</span>
                                 </p>
@@ -587,7 +718,11 @@ const ServiceDetailsContent = ({ selectedPackage, siblingPackages }) => {
                                                 ? `${frequencyNames[option.frequency] || option.frequency} sacred offering at Gupt Upasana Mandir.`
                                                 : `Offer ${optTitle} with sacred sankalp at Gupt Upasana Mandir.`);
                                         const optThumb =
-                                            getSpecialPujaOptionImage(optTitle) ||
+                                            getOptionImage({
+                                                option,
+                                                index: idx,
+                                                serviceName: selectedPackage?.serviceName,
+                                            }) ||
                                             images[idx % images.length] ||
                                             fallbackImg;
                                         const isSelected = selectedAmountId === option._id;
@@ -599,11 +734,11 @@ const ServiceDetailsContent = ({ selectedPackage, siblingPackages }) => {
                                                 key={option._id || `${optTitle}-${idx}`}
                                                 role="button"
                                                 tabIndex={0}
-                                                onClick={() => selectOptionCard(option)}
+                                                onClick={() => selectOptionCard(option, idx)}
                                                 onKeyDown={(e) => {
                                                     if (e.key === "Enter" || e.key === " ") {
                                                         e.preventDefault();
-                                                        selectOptionCard(option);
+                                                        selectOptionCard(option, idx);
                                                     }
                                                 }}
                                                 className={`group flex cursor-pointer items-center justify-between gap-3 rounded-2xl border p-3.5 transition-all duration-200 ${isSelected
@@ -1037,67 +1172,141 @@ const ServiceDetailsContent = ({ selectedPackage, siblingPackages }) => {
                             </div>
                         </div>
 
-                        {/* Review Cards Grid */}
-                        <div className="mt-7 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-                            {reviews.map((rev) => {
-                                const isHelpful = !!helpfulIds[rev.id];
-                                const count = (rev.helpfulCount || 0) + (isHelpful ? 1 : 0);
-                                return (
-                                    <article
-                                        key={rev.id}
-                                        className="flex flex-col justify-between rounded-2xl border border-[#f0e8d6] bg-[#fcfaf5] p-5 transition hover:border-[#e7c66b] hover:bg-white hover:shadow-md"
+                        {/* Write a Review Form */}
+                        <form
+                            onSubmit={handleReviewSubmit}
+                            className="mt-7 rounded-2xl border border-[#e7c66b]/40 bg-[#fcfaf5] p-5 sm:p-6"
+                        >
+                            <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+                                <div>
+                                    <h3 className="font-serif text-lg font-bold text-[#4a0a0d]">
+                                        Share Your Sacred Experience
+                                    </h3>
+                                    <p className="mt-0.5 text-xs text-gray-500">
+                                        Your blessing and feedback inspires fellow devotees.
+                                    </p>
+                                </div>
+
+                                <div className="flex items-center gap-1.5">
+                                    <span className="mr-1 text-xs font-semibold text-gray-600">Your Rating:</span>
+                                    {[1, 2, 3, 4, 5].map((star) => (
+                                        <button
+                                            key={star}
+                                            type="button"
+                                            onClick={() => setReviewRating(star)}
+                                            aria-label={`Rate ${star} stars`}
+                                            className="rounded-lg p-1 transition hover:bg-white"
+                                        >
+                                            <Star
+                                                size={20}
+                                                className={
+                                                    star <= reviewRating
+                                                        ? "fill-[#d4a017] text-[#d4a017]"
+                                                        : "text-gray-300"
+                                                }
+                                            />
+                                        </button>
+                                    ))}
+                                </div>
+                            </div>
+
+                            <div className="mt-4 space-y-4">
+                                <div>
+                                    <label className={labelClass} htmlFor="review-name">Your Name *</label>
+                                    <input
+                                        id="review-name"
+                                        required
+                                        value={reviewName}
+                                        onChange={(e) => setReviewName(e.target.value)}
+                                        placeholder="e.g. Rahul Sharma"
+                                        className={`${fieldClass} sm:max-w-sm`}
+                                    />
+                                </div>
+                                <div>
+                                    <label className={labelClass} htmlFor="review-comment">Your Review *</label>
+                                    <textarea
+                                        id="review-comment"
+                                        rows={3}
+                                        required
+                                        value={reviewComment}
+                                        onChange={(e) => setReviewComment(e.target.value)}
+                                        placeholder="The temple experience was peaceful and wonderful."
+                                        className={`${fieldClass} resize-y`}
+                                    />
+                                </div>
+                                <div className="flex justify-end">
+                                    <button
+                                        type="submit"
+                                        disabled={reviewSubmitting}
+                                        className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-[#4a0a0d] px-6 py-3 text-sm font-bold text-[#e7c66b] transition hover:bg-[#6b0d12] disabled:opacity-60"
                                     >
-                                        <div>
-                                            <div className="flex items-start justify-between gap-3">
-                                                <div className="flex items-center gap-3">
-                                                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#4a0a0d] to-[#8B0000] text-xs font-black text-[#e7c66b]">
-                                                        {getInitials(rev.reviewerName)}
-                                                    </div>
-                                                    <div>
-                                                        <p className="text-sm font-bold text-[#4a0a0d]">{rev.reviewerName}</p>
-                                                        <p className="flex items-center gap-1 text-[11px] text-gray-500">
-                                                            <MapPin size={11} className="text-[#98701b]" /> {rev.city}
-                                                        </p>
-                                                    </div>
-                                                </div>
-                                                {rev.verifiedDevotee && (
-                                                    <span className="shrink-0 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[10px] font-bold text-emerald-700">
-                                                        Verified
+                                        {reviewSubmitting ? (
+                                            <RefreshCw size={15} className="animate-spin" />
+                                        ) : (
+                                            <Send size={15} />
+                                        )}
+                                        Post Review
+                                    </button>
+                                </div>
+                            </div>
+
+                            {reviewFormError && (
+                                <p role="alert" className="mt-3 rounded-xl border border-red-200 bg-red-50 px-4 py-2.5 text-xs font-medium text-red-700">
+                                    {reviewFormError}
+                                </p>
+                            )}
+                        </form>
+
+                        {/* Review Cards Grid */}
+                        {reviewsLoading ? (
+                            <div className="mt-7 py-10 text-center text-sm text-gray-500">
+                                <RefreshCw size={22} className="mx-auto mb-2 animate-spin text-[#98701b]" />
+                                Loading devotee reviews...
+                            </div>
+                        ) : reviewsError ? (
+                            <div className="mt-7 rounded-2xl border border-red-200 bg-red-50 p-5 text-center text-sm text-red-700">
+                                {reviewsError}
+                            </div>
+                        ) : reviews.length === 0 ? (
+                            <div className="mt-7 rounded-2xl border border-[#eee3cc] bg-[#fcfaf5] p-8 text-center text-sm text-gray-500">
+                                No reviews yet. Be the first devotee to share your experience above.
+                            </div>
+                        ) : (
+                            <div className="mt-7 space-y-4">
+                                {reviews.map((rev) => (
+                                    <article
+                                        key={rev._id}
+                                        className="flex flex-col gap-3 rounded-2xl border border-[#f0e8d6] bg-[#fcfaf5] p-5 transition hover:border-[#e7c66b] hover:bg-white hover:shadow-md sm:flex-row sm:items-center sm:justify-between sm:gap-6"
+                                    >
+                                        <div className="flex items-start gap-3.5 sm:min-w-[220px]">
+                                            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#4a0a0d] to-[#8B0000] text-xs font-black text-[#e7c66b]">
+                                                {getInitials(rev.name)}
+                                            </div>
+                                            <div>
+                                                <div className="flex flex-wrap items-center gap-2">
+                                                    <p className="text-sm font-bold text-[#4a0a0d]">{rev.name}</p>
+                                                    <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-700">
+                                                        Devotee
                                                     </span>
-                                                )}
+                                                </div>
+                                                <div className="mt-1 flex items-center gap-2.5">
+                                                    <StarRow rating={rev.rating} size={13} />
+                                                    {rev.createdAt && (
+                                                        <span className="text-[11px] text-gray-400">
+                                                            {formatDate(rev.createdAt)}
+                                                        </span>
+                                                    )}
+                                                </div>
                                             </div>
-
-                                            <div className="mt-3.5 flex items-center justify-between gap-2">
-                                                <StarRow rating={rev.rating} size={13} />
-                                                <span className="text-[11px] text-gray-400">{rev.date}</span>
-                                            </div>
-
-                                            <h3 className="mt-2.5 text-sm font-bold text-gray-800">{rev.title}</h3>
-                                            <p className="mt-1.5 text-xs leading-relaxed text-gray-600">
-                                                “{rev.comment}”
-                                            </p>
                                         </div>
 
-                                        <div className="mt-4 flex items-center justify-between gap-2 border-t border-[#efe7d6] pt-3">
-                                            <span className="truncate rounded-lg bg-white px-2.5 py-1 text-[11px] font-semibold text-[#98701b] border border-[#eee5d0]">
-                                                {rev.sevaBooked}
-                                            </span>
-                                            <button
-                                                type="button"
-                                                onClick={() => toggleHelpful(rev.id)}
-                                                className={`inline-flex shrink-0 items-center gap-1.5 rounded-lg px-2.5 py-1 text-[11px] font-semibold transition ${isHelpful
-                                                    ? "bg-[#4a0a0d] text-[#e7c66b]"
-                                                    : "bg-white text-gray-600 border border-[#eee5d0] hover:border-[#8B0000]/40 hover:text-[#4a0a0d]"
-                                                    }`}
-                                            >
-                                                <ThumbsUp size={12} />
-                                                Helpful ({count})
-                                            </button>
-                                        </div>
+                                        <p className="flex-1 text-sm leading-relaxed text-gray-700 break-words">
+                                            “{rev.comment}”
+                                        </p>
                                     </article>
-                                );
-                            })}
-                        </div>
+                                ))}
+                            </div>
+                        )}
                     </div>
                 </section>
             </main>

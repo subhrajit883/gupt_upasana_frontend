@@ -303,7 +303,7 @@ const BookVisitPage = () => {
             </div>
 
             {/* ── MAIN CONTAINER ───────────────────────────────────────────── */}
-            <div className="px-4 sm:px-6 mt-0 relative z-20 max-w-7xl mx-auto">
+            <div className="px-4 sm:px-6 mt-6 sm:mt-8 relative z-20 max-w-7xl mx-auto">
 
                 {/* ── NOT LOGGED IN ALERT (prominently highlighted) ──────────── */}
                 {!token && (

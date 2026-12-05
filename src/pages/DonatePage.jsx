@@ -4,13 +4,10 @@ import axios from "axios";
 import toast from "react-hot-toast";
 import {
     Heart,
-    Sparkles,
     ShieldCheck,
-    CheckCircle2,
     Calendar,
     ChevronDown,
     Flame,
-    Lock,
     ArrowRight,
     HelpCircle,
     Receipt,
@@ -68,7 +65,7 @@ const SkeletonCard = () => (
 // ── Single Package Card ───────────────────────────────────────────────────────
 const PackageCard = ({ pkg }) => {
     const navigate = useNavigate();
-    const { isLoggedIn, user, authHeader } = useAuth();
+    const { user, authHeader } = useAuth();
     const { openCheckout } = useRazorpay();
 
     const [selectedAmountId, setSelectedAmountId] = useState(
@@ -80,7 +77,6 @@ const PackageCard = ({ pkg }) => {
     const [customAmt, setCustomAmt] = useState("");
     const [customErr, setCustomErr] = useState("");
     const [paying, setPaying] = useState(false);
-    const [showBenefits, setShowBenefits] = useState(false);
 
     const badge =
         categoryBadge[pkg.category] ?? {
@@ -90,9 +86,6 @@ const PackageCard = ({ pkg }) => {
         };
 
     const finalAmount = pkg.allowCustomAmount ? customAmt : selectedAmount;
-
-    // Quick suggestion presets for custom amount
-    const quickCustomPresets = [501, 1100, 2100, 5100];
 
     const handleCustomChange = (e) => {
         const val = e.target.value;
@@ -123,12 +116,6 @@ const PackageCard = ({ pkg }) => {
     };
 
     const handleDonate = async () => {
-        // Redirect to login if not signed in
-        if (!isLoggedIn) {
-            navigate("/auth", { state: { from: "/donate" } });
-            return;
-        }
-
         const amt = Number(finalAmount);
         if (!amt || amt <= 0) return;
         if (customErr) return;
@@ -232,7 +219,7 @@ const PackageCard = ({ pkg }) => {
             <div className="h-1.5 w-full bg-gradient-to-r from-[#4a0a0d] via-[#e7c66b] to-[#4a0a0d]" />
 
             {/* ── Package Image Header ── */}
-            <div className="relative h-52 bg-[#1a0a00] overflow-hidden">
+            <div className="relative h-96 bg-[#1a0a00] overflow-hidden">
                 <img
                     src={pkg.packageImg?.url || FALLBACK_IMG}
                     alt={pkg.name}
@@ -248,10 +235,10 @@ const PackageCard = ({ pkg }) => {
 
                 {/* Floating Top Badge */}
                 <div className="absolute top-4 left-4 right-4 flex items-center justify-between gap-2 z-10">
-                    <span className="inline-flex items-center gap-1.5 text-[11px] font-bold tracking-widest uppercase bg-black/60 backdrop-blur-md text-[#e7c66b] border border-[#e7c66b]/40 rounded-full px-3 py-1 shadow-md">
+                    {/* <span className="inline-flex items-center gap-1.5 text-[11px] font-bold tracking-widest uppercase bg-black/60 backdrop-blur-md text-[#e7c66b] border border-[#e7c66b]/40 rounded-full px-3 py-1 shadow-md">
                         <Flame size={12} className="text-[#e7c66b]" />
                         <span>{badge.label}</span>
-                    </span>
+                    </span> */}
 
                     {/* Date / Status Tag if dynamic */}
                     {pkg.category === "dynamic" && pkg.endDate && (
@@ -275,8 +262,15 @@ const PackageCard = ({ pkg }) => {
                 {/* Description */}
                 <div>
                     <p className="text-gray-600 text-sm leading-relaxed font-normal">
-                        {pkg.description ||
-                            "Contribute towards sacred worship, devotional offerings, and divine temple seva."}
+                        {(() => {
+                            const description =
+                                pkg.description ||
+                                "Contribute towards sacred worship, devotional offerings, and divine temple seva.";
+
+                            return description.length > 50
+                                ? `${description.slice(0, 50).trim()}...`
+                                : description;
+                        })()}
                     </p>
 
                     {/* Benefits Accordion / Badge */}
@@ -437,11 +431,9 @@ const PackageCard = ({ pkg }) => {
                             <>
                                 🙏
                                 <span>
-                                    {!isLoggedIn
-                                        ? "Sign In to Offer Seva"
-                                        : `Offer Seva${finalAmount && !customErr
-                                            ? ` · ${formatINR(Number(finalAmount))}`
-                                            : ""
+                                    {`Offer Seva${finalAmount && !customErr
+                                        ? ` · ${formatINR(Number(finalAmount))}`
+                                        : ""
                                         }`}
                                 </span>
                                 <ArrowRight size={15} />
@@ -470,8 +462,6 @@ const DonatePage = () => {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
     const [activeTab, setActiveTab] = useState("all"); // 'all' | 'static' | 'dynamic'
-    const { isLoggedIn, user, logout } = useAuth();
-    const navigate = useNavigate();
 
     useEffect(() => {
         const fetch_ = async () => {
@@ -513,9 +503,9 @@ const DonatePage = () => {
 
                 <div className="relative z-10 max-w-5xl mx-auto px-6 pt-14 pb-14 text-center">
                     {/* Badge */}
-                    <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-[#e7c652]/30 bg-[#e7c652]/10 text-[#e7c652] text-xs font-bold tracking-widest uppercase backdrop-blur-sm mb-5">
+                    {/* <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-[#e7c652]/30 bg-[#e7c652]/10 text-[#e7c652] text-xs font-bold tracking-widest uppercase backdrop-blur-sm mb-5">
                         <span>🪷</span> Sacred Seva & Devotional Offering
-                    </span>
+                    </span> */}
 
                     <h1 className="text-3xl sm:text-4xl md:text-5xl font-black text-[#e7c66b] font-serif leading-tight mb-4">
                         Offer Your Sacred Seva
@@ -535,7 +525,7 @@ const DonatePage = () => {
             ═══════════════════════════════════════════════════════════════ */}
             <div className="max-w-7xl mx-auto px-6 py-14 sm:py-20">
                 {/* Section Title & Sacred Divider */}
-                <div className="text-center mb-10">
+                {/* <div className="text-center mb-10">
 
                     <h2 className="text-2xl sm:text-4xl font-black text-[#4a0a0d] font-serif">
                         Choose Your Seva Sankalpa
@@ -549,7 +539,7 @@ const DonatePage = () => {
                         <span className="text-[#4a0a0d] text-2xl">🪷</span>
                         <div className="h-px w-20 bg-gradient-to-l from-transparent to-[#4a0a0d]/40" />
                     </div>
-                    {/* Filter Tabs */}
+                 
                     <div className="flex items-center justify-center gap-2 mt-8">
                         {[
                             { key: "all", label: "All Seva Packages" },
@@ -568,7 +558,7 @@ const DonatePage = () => {
                             </button>
                         ))}
                     </div>
-                </div>
+                </div> */}
 
                 {/* Error Banner */}
                 {error && (

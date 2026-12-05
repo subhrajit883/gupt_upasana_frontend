@@ -6,11 +6,11 @@ import carousel1 from "../assets/carousel/gupt1.jpg";
 import carousel2 from "../assets/carousel/gupt2.jpg";
 import carousel3 from "../assets/carousel/gupt3.jpg";
 
-import AboutSection     from "../component/sections/AboutSection";
-import SponsorsSection  from "../component/sections/SponsorsSection";
-import SevaSection      from "../component/sections/SevaSection";
+import AboutSection from "../component/sections/AboutSection";
+import SponsorsSection from "../component/sections/SponsorsSection";
+import SevaSection from "../component/sections/SevaSection";
 import BookVisitSection from "../component/sections/BookVisitSection";
-import ContactSection   from "../component/sections/ContactSection";
+import ContactSection from "../component/sections/ContactSection";
 
 const carouselImages = [
     { src: carousel1, alt: "Gupt Upasana Temple Darshan 1" },
@@ -35,23 +35,33 @@ const HomePage = () => {
         <div className="bg-[#efe6d2] pb-10">
 
             {/* ══════════════════════════════════════════
-                HERO — Image carousel
+                HERO — Image carousel (fits below UpdatesHeader + Navbar without cropping full image)
             ══════════════════════════════════════════ */}
-            <section className="relative min-h-[65svh] sm:min-h-[90svh] flex items-center justify-center overflow-hidden bg-[#0f0500]">
+            <section className="relative h-[60svh] sm:h-[calc(100svh-112px)] min-h-[420px] max-h-[820px] flex items-center justify-center overflow-hidden bg-[#0f0500]">
 
-                {/* Carousel images */}
+                {/* Carousel images: blurred backdrop + uncropped full image */}
                 {carouselImages.map((item, index) => (
-                    <img
+                    <div
                         key={index}
-                        src={item.src}
-                        alt={item.alt}
-                        loading={index === 0 ? "eager" : "lazy"}
-                        className={`absolute inset-0 w-full h-full object-cover transition-all duration-1000 ease-in-out ${
-                            index === currentSlide
-                                ? "opacity-100 scale-100"
-                                : "opacity-0 scale-105 pointer-events-none"
-                        }`}
-                    />
+                        className={`absolute inset-0 w-full h-full transition-opacity duration-1000 ease-in-out ${index === currentSlide
+                            ? "opacity-100"
+                            : "opacity-0 pointer-events-none"
+                            }`}
+                    >
+                        <img
+                            src={item.src}
+                            alt=""
+                            aria-hidden="true"
+                            loading={index === 0 ? "eager" : "lazy"}
+                            className="absolute inset-0 w-full h-full object-cover blur-xl scale-110 opacity-45"
+                        />
+                        <img
+                            src={item.src}
+                            alt={item.alt}
+                            loading={index === 0 ? "eager" : "lazy"}
+                            className="relative z-10 w-full h-full object-cover object-center"
+                        />
+                    </div>
                 ))}
 
                 {/* Layered overlays */}
@@ -82,7 +92,7 @@ const HomePage = () => {
                         </Link>
 
                         <Link
-                            to="/donate"
+                            to="/seva-offering"
                             className="group relative inline-flex items-center justify-center gap-3 px-7 sm:px-9 py-3.5 sm:py-4 rounded-full overflow-hidden bg-gradient-to-r from-[#e7c652] via-[#f7e4a0] to-[#e7c652] text-[#4a0a0d] font-black text-sm sm:text-base tracking-wide border border-[#f7e4a0] shadow-[0_8px_30px_rgba(231,198,82,0.25)] transition-all duration-500 hover:shadow-[0_0_35px_rgba(231,198,82,0.5)] hover:-translate-y-1 hover:scale-105"
                         >
                             <span className="absolute inset-0 bg-white/30 -translate-x-full group-hover:translate-x-full transition-transform duration-700" />
@@ -117,11 +127,10 @@ const HomePage = () => {
                             key={idx}
                             onClick={() => setCurrentSlide(idx)}
                             aria-label={`Go to slide ${idx + 1}`}
-                            className={`transition-all duration-300 rounded-full ${
-                                idx === currentSlide
-                                    ? "w-8 h-2.5 bg-[#e7c652] shadow-md shadow-[#e7c652]/50"
-                                    : "w-2.5 h-2.5 bg-white/40 hover:bg-white/75"
-                            }`}
+                            className={`transition-all duration-300 rounded-full ${idx === currentSlide
+                                ? "w-8 h-2.5 bg-[#e7c652] shadow-md shadow-[#e7c652]/50"
+                                : "w-2.5 h-2.5 bg-white/40 hover:bg-white/75"
+                                }`}
                         />
                     ))}
                 </div>

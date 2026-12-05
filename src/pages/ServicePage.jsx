@@ -3,6 +3,8 @@ import { useNavigate } from "react-router-dom";
 import axios from "axios";
 import {
     ArrowRight,
+    ChevronLeft,
+    ChevronRight,
     CircleAlert,
     HandHeart,
     MapPin,
@@ -42,28 +44,93 @@ const getSortableOrder = (value) => (
 
 /* ─── Seva Offering card in the flat catalog grid ─── */
 const ServiceCard = ({ item, onSelect }) => {
-    const images = getServiceImages(item);
+    const images = useMemo(() => {
+        const list = getServiceImages(item);
+        return list.length > 0 ? list : [fallbackImg];
+    }, [item]);
+    const [activeImageIndex, setActiveImageIndex] = useState(0);
     const minPrice = Math.min(...(item.serviceAmounts || []).map((a) => Number(a.amount) || 0).filter(Boolean));
 
+    // Automatic carousel for multi-image cards
+    useEffect(() => {
+        if (images.length <= 1) return undefined;
+        const timer = setInterval(() => {
+            setActiveImageIndex((prev) => (prev + 1) % images.length);
+        }, 3500);
+        return () => clearInterval(timer);
+    }, [images.length]);
+
     return (
-        <button
-            type="button"
+        <article
+            role="button"
+            tabIndex={0}
             onClick={() => onSelect(item)}
-            className="group flex flex-col overflow-hidden rounded-2xl border border-[#e7c66b]/35 bg-white text-left shadow-sm transition-all duration-300 hover:-translate-y-1.5 hover:border-[#e7c66b] hover:shadow-xl hover:shadow-[#4a0a0d]/10 focus:outline-none focus:ring-2 focus:ring-[#8B0000]/30"
+            onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    onSelect(item);
+                }
+            }}
+            className="group flex cursor-pointer flex-col overflow-hidden rounded-2xl border border-[#e7c66b]/35 bg-white text-left shadow-sm transition-all duration-300 hover:-translate-y-1.5 hover:border-[#e7c66b] hover:shadow-xl hover:shadow-[#4a0a0d]/10 focus:outline-none focus:ring-2 focus:ring-[#8B0000]/30"
         >
-            {/* thumbnail */}
+            {/* thumbnail carousel */}
             <div className="relative h-72 lg:h-72 xl:h-80 w-full overflow-hidden bg-[#f5ede2]">
                 <img
-                    src={images[0] || fallbackImg}
-                    alt={item.serviceName}
+                    src={images[activeImageIndex] || fallbackImg}
+                    alt={`${item.serviceName} ${activeImageIndex + 1}`}
                     onError={(e) => { e.currentTarget.src = fallbackImg; }}
                     className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
                 />
-                <div className="pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-black/25 to-transparent" />
+                <div className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/35 to-transparent" />
+
                 {images.length > 1 && (
-                    <span className="absolute right-3 bottom-3 rounded-full bg-black/65 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur-xs">
-                        {images.length} photos
-                    </span>
+                    <>
+                        <button
+                            type="button"
+                            onClick={(e) => {
+                                e.stopPropagation();
+                                setActiveImageIndex((i) => (i - 1 + images.length) % images.length);
+                            }}
+                            aria-label={`Previous image of ${item.serviceName}`}
+                            className="absolute top-1/2 left-2.5 -translate-y-1/2 flex h-8 w-8 items-center justify-center rounded-full bg-black/45 text-[#e7c66b] opacity-0 backdrop-blur-xs transition hover:bg-black/75 group-hover:opacity-100"
+                        >
+                            <ChevronLeft size={16} />
+                        </button>
+                        <button
+                            type="button"
+                            onClick={(e) => {
+                                e.stopPropagation();
+                                setActiveImageIndex((i) => (i + 1) % images.length);
+                            }}
+                            aria-label={`Next image of ${item.serviceName}`}
+                            className="absolute top-1/2 right-2.5 -translate-y-1/2 flex h-8 w-8 items-center justify-center rounded-full bg-black/45 text-[#e7c66b] opacity-0 backdrop-blur-xs transition hover:bg-black/75 group-hover:opacity-100"
+                        >
+                            <ChevronRight size={16} />
+                        </button>
+
+                        <div className="absolute bottom-3 left-1/2 flex -translate-x-1/2 items-center gap-1.5 rounded-full bg-black/45 px-2 py-1 backdrop-blur-xs">
+                            {images.map((_, dotIdx) => (
+                                <button
+                                    key={dotIdx}
+                                    type="button"
+                                    onClick={(e) => {
+                                        e.stopPropagation();
+                                        setActiveImageIndex(dotIdx);
+                                    }}
+                                    aria-label={`View image ${dotIdx + 1}`}
+                                    className={`h-1.5 rounded-full transition-all ${
+                                        activeImageIndex === dotIdx
+                                            ? "w-4 bg-[#e7c66b]"
+                                            : "w-1.5 bg-white/60 hover:bg-white"
+                                    }`}
+                                />
+                            ))}
+                        </div>
+
+                        <span className="absolute right-3 bottom-3 rounded-full bg-black/65 px-2.5 py-0.5 text-[11px] font-semibold text-white backdrop-blur-xs">
+                            {activeImageIndex + 1} / {images.length}
+                        </span>
+                    </>
                 )}
             </div>
 
@@ -84,7 +151,7 @@ const ServiceCard = ({ item, onSelect }) => {
                     </span>
                 </div>
             </div>
-        </button>
+        </article>
     );
 };
 

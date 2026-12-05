@@ -7,6 +7,7 @@ import {
     Layers,
     Tags,
     Bell,
+    Star,
     LogOut,
     PanelLeftClose,
     PanelLeftOpen,
@@ -22,6 +23,7 @@ const navItems = [
     { label: "Service Categories", to: "/admin/service-categories", icon: Layers },
     { label: "Subcategories", to: "/admin/service-sub-categories", icon: Tags },
     { label: "Puja Updates", to: "/admin/puja-updates", icon: Bell },
+    { label: "Reviews", to: "/admin/reviews", icon: Star },
     { label: "All Users", to: "/admin/all-users", icon: User },
 ];
 
